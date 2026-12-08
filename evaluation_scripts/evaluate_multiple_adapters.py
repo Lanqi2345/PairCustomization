@@ -8,23 +8,28 @@ from modules import *
 def run_evaluation():
     lora_path_1_name = "./example_loras/lora-dog-digital-art-style.safetensors"
     lora_path_2_name = "./example_loras/lora-man-painting-style.safetensors"
-    lora_epoch_1 = 750
-    lora_epoch_2 = 750
+    # lora_epoch_1 = 750
+    # lora_epoch_2 = 750
+
+    # VAE 负责图片与潜变量之间的转换。
+    # SDXL 提供基础文生图能力。
     vae = AutoencoderKL.from_pretrained(
         "madebyollin/sdxl-vae-fp16-fix",
         subfolder=None,
-        # cache_dir="your-path-to-vae-cache-dir",
+        cache_dir="/root/autodl-tmp/model-cache/huggingface/hub",
     )
-
+    # 实例化，加载了基础模型和 VAE。
     SDXL_pipeline = StableDiffusionXLPipelineLoraGuidance.from_pretrained ("stabilityai/stable-diffusion-xl-base-1.0", vae=vae) 
-    SDXL_pipeline.to("cuda")
+    # SDXL_pipeline.to("cuda")
+    SDXL_pipeline.to(device="cuda", dtype=torch.float16) # 统一精度
 
     SDXL_pipeline.load_lora_weights(lora_path_1_name, adapter_name="style_weights_digital_art")
     SDXL_pipeline.load_lora_weights(lora_path_2_name, adapter_name="style_weights_painting")
 
-    prompts = [["A photo of a dog", ["in digital art style", "in painting style"]], ["A photo of a cat", ["in digital art style", "in painting style"]]]
+    prompts = [["A photo of a dog", ["in digital art style", "in painting style"]], ["A photo of a cat", ["in digital art style", "in painting style"]],
+               ["A photo of a monkey", ["in digital art style", "in painting style"]], ["A photo of a school", ["in digital art style", "in painting style"]]]
     os.makedirs("test_outputs", exist_ok=True)
-    random_seed = 1234123
+    random_seed = 6666666
     for prompt, lora_prompt_add_on in prompts:
         lora_prompt_art, lora_prompt_painting = lora_prompt_add_on
         # run inference with both styles
@@ -34,7 +39,7 @@ def run_evaluation():
                             num_inference_steps=50,
                             guidance_scale=7.5,
                             lora_guidance_scale=[4.5, 4.5],
-                            start_LoRA_step=800,
+                            # start_LoRA_step=800,
                             lora_name=["style_weights_digital_art", "style_weights_painting"]
                             ).images[0]
         images.save(f"test_outputs/test_output_{prompt.replace(' ', '_')}_seed_{random_seed}_both_styles.png")

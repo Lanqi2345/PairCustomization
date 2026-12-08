@@ -1,9 +1,11 @@
 export MODEL_NAME="stabilityai/stable-diffusion-xl-base-1.0"
-export INSTANCE_CONTENT_DIR="data/dog_digital_art_style/real/"
-export INSTANCE_STYLE_DIR="data/dog_digital_art_style/styled/"
-export OUTPUT_DIR="example_loras/lora-dog-digital-art-style"
-export INSTANCE_PROMPT_SUBJECT="A photo of a sbu dog"
-export INSTANCE_PROMPT_STYLE="in digital art style"
+export INSTANCE_CONTENT_DIR="data/wash_drawing_style/real/"
+export INSTANCE_STYLE_DIR="data/wash_drawing_style/styled/"
+export OUTPUT_DIR="example_loras/wash_drawing_style"
+export INSTANCE_PROMPT_SUBJECT="A photo of a sbu coastal town"
+export INSTANCE_PROMPT_STYLE="in traditional Chinese ink painting style"
+# export INSTANCE_PROMPT_SUBJECT="A photo of a sbu tram on a street"
+# export INSTANCE_PROMPT_STYLE="in vintage poster style"
 export INSTANCE_VALIDATION_PROMPT="default" 
 # when using "default" for INSTANCE_VALIDATION_PROMPT, 
 # validation images will be generated both using INSTANCE_PROMPT_SUBJECT using the content weights

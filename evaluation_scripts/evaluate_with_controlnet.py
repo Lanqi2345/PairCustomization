@@ -13,11 +13,12 @@ def run_evaluation():
     lora_path_name = "./example_loras/lora-dog-digital-art-style.safetensors"
     vae = AutoencoderKL.from_pretrained(
         "madebyollin/sdxl-vae-fp16-fix",
+        cache_dir="/root/autodl-tmp/model-cache/huggingface/hub",
         # cache_dir="your-path-to-vae-cache-dir",
         subfolder=None,
     )
-
-    controlnet = ControlNetModel.from_pretrained("diffusers/controlnet-canny-sdxl-1.0") # cache_dir="your-path-to-controlnet-cache-dir",
+    
+    controlnet = ControlNetModel.from_pretrained("diffusers/controlnet-canny-sdxl-1.0", cache_dir="/root/autodl-tmp/model-cache/huggingface/hub") # cache_dir="your-path-to-controlnet-cache-dir",
     SDXL_pipeline = StableDiffusionXLControlNetPipelineLoraGuidance.from_pretrained("stabilityai/stable-diffusion-xl-base-1.0", vae=vae, controlnet=controlnet) 
     SDXL_pipeline.to("cuda")
     SDXL_pipeline.load_lora_weights(lora_path_name, adapter_name="style_weights")
@@ -43,7 +44,7 @@ def run_evaluation():
                             image=image,
                             guidance_scale=guidance_scale,
                             lora_guidance_scale=lora_guidance_scale,
-                            start_LoRA_step=1000,
+                            start_LoRA_step=1000, # 因此1000基本表示从开始就启用；数值越小，介入越晚
                             lora_name="style_weights"
                             ).images[0]
         images.save(f"test_outputs/controlnet_test_output_{prompt.replace(' ', '_')}_guidance_{guidance_scale}_lora_{lora_guidance_scale}_seed_{random_seed}.png")
