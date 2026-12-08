@@ -1,0 +1,132 @@
+Z2：不同方法对比（狗、猫各一行；一个推理种子）
+
+本次新增 train_z2_baselines.py、evaluate_z2.py。测试脚本还使用项目已有的 evaluate_d2.py 中的通用函数。原训练与推理文件不改动。
+
+一、要准备什么
+
+1. B1 已训练好的风格权重：
+   example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors
+2. 同一对官方训练图片：
+   data/dog_digital_art_style/real/dog.png
+   data/dog_digital_art_style/styled/dog.png
+3. 额外训练两种基线：
+   DB LoRA：只使用风格图，500 步。
+   Visual Concept Sliders：使用同名的原图、风格图，500 步。
+   猫不参加训练；狗和猫只用于最终生成测试。
+
+二、下载两个基线的官方代码
+
+以下命令在服务器 PairCustomization 仓库根目录执行。下载的是独立外部代码，不覆盖项目文件。
+
+mkdir -p external/diffusers
+wget -c -O external/diffusers/train_dreambooth_lora_sdxl.py https://raw.githubusercontent.com/huggingface/diffusers/v0.28.0/examples/dreambooth/train_dreambooth_lora_sdxl.py
+git clone https://github.com/rohitgandikota/sliders.git external/sliders
+
+DB 脚本选用 v0.28.0，与本项目原训练脚本采用的 0.28 系列接口接近。不是直接使用要求新版 Diffusers 的 main 分支脚本。若当前安装版本较新、出现接口错误，请记录实际版本和报错后处理，不能仅删除版本检查来认定兼容。
+
+三、准备独立的基线训练环境
+
+先从现有环境克隆，保留当前 PairCustomization 环境：
+
+conda create -n z2-baselines --clone PairCustomization -y
+conda activate z2-baselines
+python -m pip install "pydantic>=2,<3" PyYAML wandb matplotlib tqdm
+
+Sliders 的完整 requirements.txt 固定了旧版 diffusers、torch 等依赖；这里使用项目现有依赖加上必要辅助包，不直接按该文件降级现有环境。训练入口会在当前进程中补上旧版 randn_tensor 的导入位置，并将 Sliders 的 VAE 加载改为与 B1 相同的 fp16-fix VAE；不会改写外部源文件。
+
+可先查看配置，不启动 GPU：
+
+python train_z2_baselines.py db --dry-run
+python train_z2_baselines.py sliders --dry-run
+
+四、分别训练两个基线（顺序执行）
+
+accelerate launch --num_processes=1 train_z2_baselines.py db
+python train_z2_baselines.py sliders
+
+DB 如需梯度检查点，可用：
+accelerate launch --num_processes=1 train_z2_baselines.py db --gradient-checkpointing
+
+两者均固定 SDXL base 1.0、fp16-fix VAE、512 分辨率、rank 64、学习率 1e-5、训练种子 0、500 个优化迭代。DB 使用完整训练提示词 A photo of a sbu dog in digital art style，batch 1、梯度累积 4。Sliders 按图像驱动配置，文本条件为空，content 对应 -1、styled 对应 +1；batch 1、每轮对图片对的两侧反向传播后更新一次。
+
+Sliders 选用官方的 Attention/no-cross-attention 训练方式 noxattn，alpha=64、rank=64；训练 BF16，VAE 为 FP32，关闭 xformers。BF16 适用于支持它的 GPU（例如所选的 RTX 3090），不支持时脚本会停止。DB 使用 FP16 混合精度。统一测试时四种设置均使用 FP16。两种方法的训练损失、模块选择、精度和迭代含义并不完全相同，配置会分别记录；本实验是整体方法对比。
+
+最终权重路径：
+  DB：example_loras/Z2_db_lora/pytorch_lora_weights.safetensors
+  Sliders：example_loras/Z2_sliders/sliders.safetensors
+
+训练目录还会保存实际配置、输入哈希、源码哈希、Sliders commit 等信息。脚本拒绝覆盖非空输出目录。Sliders 权重保持原格式，不做格式转换。
+
+五、用狐狸做预检查
+
+回到现有推理环境，保证与 C1 的包版本一致：
+
+conda activate PairCustomization
+python evaluate_z2.py --precheck
+
+该命令使用 A photo of a fox，生成基础 SDXL、Ours、Sliders、DB LoRA 共 4 张图片，单独保存在 test_outputs/Z2_precheck/时间/，自动拼图，不计算 DreamSim。这四张不算正式实验结果。
+
+首先检查三种方法是否确实出现目标风格，以及有无明显错误。Sliders 的正向缩放对应风格图方向。默认 Sliders、DB 缩放均为 1.0。如果风格过弱，可在狐狸上统一尝试少量强度，例如：
+
+python evaluate_z2.py --precheck --sliders-scale 2.0 --db-scale 1.0
+
+记录尝试，确定一组参数后固定；不能对狗和猫分别挑选强度。LoRA 缩放 1.0 与 Ours 的 Style Guidance 4.0 不表示等效强度。如果所有预检查都无法产生合理风格，应先排查训练、权重和方向，而不是直接把失败结果作为方法优劣结论。
+
+六、正式生成狗、猫对比图
+
+默认强度：
+python evaluate_z2.py --skip-dreamsim
+
+如果狐狸预检查后决定 Sliders=2.0、DB=1.0，正式测试必须沿用这组参数：
+python evaluate_z2.py --skip-dreamsim --sliders-scale 2.0 --db-scale 1.0
+
+两条命令按实际选定的配置选一条运行即可。
+
+正式内容：A photo of a dog；A photo of a cat。
+种子 1234123，50 步，CFG 5，1024×1024，FP16。
+基础 SDXL：仅内容提示词。
+Ours：B1 风格权重，附加 in digital art style，Style Guidance 4，适配器缩放 1。
+Sliders：仅内容提示词，通过官方 LoRANetwork 按固定正向强度施加图片编辑。
+DB LoRA：完整“内容＋in digital art style”提示词，固定普通 LoRA 缩放；测试中不加 sbu。
+
+四种设置使用相同的调度器和同一个初始噪声的独立副本，各自从噪声开始文生图，不把基础图作为图生图输入。若 C1 结果完整、版本和参数匹配，自动复用基础图和 B1 结果共 4 张，并沿用 C1 保存的初始噪声、调度器；否则独立生成全部 8 张。也可以显式指定 C 实验的一次运行目录：
+
+python evaluate_z2.py --skip-dreamsim --c1-dir test_outputs/C/你的运行目录
+
+测试输出：
+test_outputs/Z2/时间/
+  00_training_pair/          用于展示的训练图片对
+  01_base_sdxl/              基础狗、猫
+  02_ours_B1/                B1 数字艺术狗、猫
+  03_concept_sliders/        Sliders 狗、猫
+  04_db_lora/                DB LoRA 狗、猫
+  05_comparisons/            总图＋狗、猫各自的对比图
+  initial_latents.pt         实际使用的共同初始噪声
+  run_config.json            测试设置及训练记录
+
+总图左侧是训练图片对，右侧为四种设置；狗、猫各一行，接近论文示例的排列。正式展示共 8 张结果图加 1 对训练图。
+
+七、计算内容距离
+
+已在 D2 安装 DreamSim 的情况下，直接复用其模型缓存；没安装时执行：
+python -m pip install dreamsim
+
+对刚才的正式输出单独计算，不重新生成：
+python evaluate_z2.py --metrics-only --output-dir test_outputs/Z2/你的运行目录
+
+也可用 python evaluate_z2.py 一次完成生成、拼图和 DreamSim，但首次运行会下载 DreamSim 模型。
+
+计算 Ours、Sliders、DB 各两张结果与对应狗/猫基础图的距离，共 6 个数，另给出每种方法两个距离的均值。结果放在 06_dreamsim/：逐图 CSV、汇总 CSV、完整 JSON、汇报用表格 PNG。使用与 D2 相同的官方 ensemble DreamSim 与预处理，并记录权重哈希。
+
+距离小只表示整体更接近基础图，风格弱也会使距离小，不能独立用于判断方法更好。汇报要同时看：风格是否接近训练图；内容构图是否保留；是否复制训练狗特征。只有两个内容和一个种子，结论限于本次样例。
+
+八、实验定位与验证范围
+
+这是按照当前计划设置的本地基线复现，不是论文作者的原始基线权重，也不是穷尽强度搜索后的论文数值复现。使用单对图片符合本项目问题设定；Sliders 官方一般示例推荐更多图片对，因此应记录本实验采用单对图片的事实。
+
+本机尚无 PyTorch/Diffusers 和 GPU 权重。代码会进行源码/权重/输入匹配检查，但训练效果与跨版本运行兼容性需要在服务器实际验证；遇到错误保留完整报错和 Z2_training_config.json，不修改 B1 已跑通的环境和原训练文件。
+
+官方来源：
+https://github.com/rohitgandikota/sliders#visual-concept-sliders
+https://github.com/rohitgandikota/sliders/blob/main/trainscripts/imagesliders/train_lora-scale-xl.py
+https://github.com/huggingface/diffusers/blob/v0.28.0/examples/dreambooth/train_dreambooth_lora_sdxl.py
