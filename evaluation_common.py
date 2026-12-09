@@ -265,7 +265,9 @@ def score(args, output):
                 rows.append(dict(pair, content_distance=distance,
                                  reference_sha256=file_hash(output / pair["reference"]),
                                  result_sha256=file_hash(output / pair["result"])))
-        expected = {"D2": 10, "E": 14, "Z2": 6}.get(meta.get("experiment"))
+        expected = {"D2": 10, "Z2": 6}.get(meta.get("experiment"))
+        if meta.get("experiment") == "E":
+            expected = len(meta["cases"]) * len(meta["settings"])
         if expected is not None and len(rows) != expected:
             raise ValueError(f"评价需要 {expected} 个配对，当前为 {len(rows)}")
         summary = []
