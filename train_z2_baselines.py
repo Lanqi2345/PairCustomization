@@ -137,6 +137,7 @@ def main():
             if options.gradient_checkpointing:
                 argv.append("--gradient_checkpointing")
             args = namespace["parse_args"](argv)
+            namespace["args"] = args
             namespace["main"](args)
             weight = output / "pytorch_lora_weights.safetensors"
         else:
