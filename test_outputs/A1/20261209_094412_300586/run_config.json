@@ -1,0 +1,82 @@
+{
+  "status": "complete",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "lora_path": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style.safetensors",
+  "seed": 1234123,
+  "steps": 50,
+  "cfg": 5.0,
+  "style_guidance": 4.0,
+  "adapter_scale": 1.0,
+  "style": "in digital art style",
+  "width": 1024,
+  "height": 1024,
+  "precision": "float16",
+  "cache_dir": "/root/autodl-tmp/model-cache/huggingface/hub",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "prompts": [
+    {
+      "id": "A1-1_dog",
+      "prompt": "A photo of a dog"
+    },
+    {
+      "id": "A1-2_cat",
+      "prompt": "A photo of a cat"
+    },
+    {
+      "id": "A1-3_horse",
+      "prompt": "A photo of a horse"
+    },
+    {
+      "id": "A1-4_dog_beach",
+      "prompt": "A photo of a dog sitting on a beach at sunset"
+    },
+    {
+      "id": "A1-5_valley",
+      "prompt": "A photo of a valley"
+    }
+  ],
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0"
+  },
+  "noise": "One saved CPU-generated initial latent tensor; cloned for every call.",
+  "scheduler_class": "EulerDiscreteScheduler",
+  "scheduler_config": {
+    "num_train_timesteps": 1000,
+    "beta_start": 0.00085,
+    "beta_end": 0.012,
+    "beta_schedule": "scaled_linear",
+    "trained_betas": null,
+    "prediction_type": "epsilon",
+    "interpolation_type": "linear",
+    "use_karras_sigmas": false,
+    "use_exponential_sigmas": false,
+    "use_beta_sigmas": false,
+    "sigma_min": null,
+    "sigma_max": null,
+    "timestep_spacing": "leading",
+    "timestep_type": "discrete",
+    "steps_offset": 1,
+    "rescale_betas_zero_snr": false,
+    "final_sigmas_type": "zero",
+    "_use_default_values": [
+      "final_sigmas_type",
+      "timestep_type",
+      "use_exponential_sigmas",
+      "rescale_betas_zero_snr",
+      "use_beta_sigmas",
+      "sigma_min",
+      "sigma_max"
+    ],
+    "_class_name": "EulerDiscreteScheduler",
+    "_diffusers_version": "0.19.0.dev0",
+    "clip_sample": false,
+    "sample_max_value": 1.0,
+    "set_alpha_to_one": false,
+    "skip_prk_steps": true
+  }
+}

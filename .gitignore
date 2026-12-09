@@ -1,4 +1,6 @@
 *.pyc
 *.safetensors
-test_outputs/*
+
+*.pt
+
 example_loras/*
