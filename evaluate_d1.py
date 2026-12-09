@@ -20,7 +20,7 @@ MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
 VAE = "madebyollin/sdxl-vae-fp16-fix"
 SEED = 1234123
 PROMPTS = [("D1-1_dog", "A photo of a dog"), ("D1-2_horse", "A photo of a horse"),
-           ("D1-3_school", "A photo of a school")]
+           ("D1-3_cat", "A photo of a cat")]
 GROUPS = [("01_base_sdxl", "Base SDXL"), ("02_no_cross_orthogonal", "No cross-orthogonality"),
           ("03_full_B1", "Full method (B1)")]
 
