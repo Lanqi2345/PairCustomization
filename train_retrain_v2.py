@@ -1,8 +1,8 @@
 """Retrain B2/B3 on the new square pairs, using the UNCHANGED official trainer.
 
-python train_retrain_v2.py poster --dry-run
-python train_retrain_v2.py poster
-python train_retrain_v2.py ink
+python train_retrain_v2.py --dry-run
+python train_retrain_v2.py
+python train_retrain_v2.py ink  # Optional: only B3
 
 The launcher invokes python -m accelerate.commands.launch with one process.
 It records the exact data hashes, command, versions and original trainer hash.
@@ -42,7 +42,8 @@ def write_json(path, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pair", choices=list(PAIRS))
+    parser.add_argument("pair", nargs="?", choices=["all"] + list(PAIRS), default="all",
+                        help="Default: train B2 then B3 sequentially; stop if either fails")
     parser.add_argument("--project-root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--cache-dir", default=os.environ.get("HF_HUB_CACHE", "/root/autodl-tmp/model-cache/huggingface/hub"))
@@ -50,6 +51,31 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     root = args.project_root.resolve()
+    if args.pair == "all":
+        if args.output_dir:
+            parser.error("Combined training uses separate default output directories; --output-dir requires poster or ink")
+        launcher = Path(__file__).resolve()
+        common = ["--project-root", str(root), "--cache-dir", args.cache_dir]
+        if args.gradient_checkpointing:
+            common.append("--gradient-checkpointing")
+        if not args.dry_run:
+            # Check both destinations before starting a potentially long B2 run.
+            for info in PAIRS.values():
+                destination = root / "example_loras" / info["folder"]
+                if destination.exists() and any(destination.iterdir()):
+                    parser.error(f"Refusing to overwrite existing results: {destination}")
+        print("Checking both training pairs before starting...", flush=True)
+        for pair_name in PAIRS:
+            subprocess.run([sys.executable, str(launcher), pair_name, *common, "--dry-run"],
+                           cwd=root, check=True)
+        if args.dry_run:
+            print("Both pairs passed preflight; no training started.", flush=True)
+            return
+        for index, pair_name in enumerate(PAIRS, start=1):
+            print(f"[{index}/2] Training {pair_name}", flush=True)
+            subprocess.run([sys.executable, str(launcher), pair_name, *common], cwd=root, check=True)
+        print("B2 and B3 retraining both completed.", flush=True)
+        return
     pair = PAIRS[args.pair]
     data = root / "data" / pair["folder"]
     output = args.output_dir or root / "example_loras" / pair["folder"]

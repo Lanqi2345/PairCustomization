@@ -17,9 +17,12 @@ B2/B3 重训 v2
 
 1. 上传
 
-将 retrain_v2_bundle.zip 上传到服务器 PairCustomization 仓库根目录并解压：
-
-unzip -n retrain_v2_bundle.zip
+不使用压缩包。将以下文件和目录直接上传到服务器 PairCustomization 仓库根目录，保持相对路径：
+  train_retrain_v2.py
+  evaluate_c_retrain_v2.py
+  data/tram_poster_style_v2/（包括 pair_manifest.json、real/、styled/）
+  data/wash_drawing_style_v2/（包括 pair_manifest.json、real/、styled/）
+source_images/、生成提示词和预览图可以一并保留作实验记录。
 
 原 training_scripts/train_pair_customization_lora_sdxl.py 和 evaluate_c.py 必须保留。新入口会调用它们，不改写它们。
 
@@ -35,18 +38,19 @@ python -c "import torch; print(torch.cuda.is_available())"
 
 3. 检查配置
 
-python train_retrain_v2.py poster --dry-run
-python train_retrain_v2.py ink --dry-run
+python train_retrain_v2.py --dry-run
 
 确认图片、提示词和输出目录均带 v2。脚本会检查每个 real/styled 目录只有一张图、尺寸和哈希与准备记录一致。
 
-4. 顺序训练，两条命令不并行
+4. 一条命令顺序训练
 
-python train_retrain_v2.py poster
-python train_retrain_v2.py ink
+python train_retrain_v2.py
+
+先检查两组输入，再训练 B2；B2 完成后自动训练 B3。两项不并行，任一项失败就停止。两组数据、权重和配置仍分别保存。
+如果只需要运行其中一组，使用 python train_retrain_v2.py poster 或 python train_retrain_v2.py ink。
 
 直接用 python 启动即可；入口内部会用当前 Python 启动单进程 accelerate。不要再在外面套一层 accelerate launch。
-如 B1 确实使用了梯度检查点，可给两条命令分别追加 --gradient-checkpointing，并保留记录。
+如 B1 确实使用了梯度检查点，可在总命令末尾追加 --gradient-checkpointing，会应用到两组训练，并保留记录。
 
 训练参数仍是：750 步，250 步开始训练风格权重，学习率 1e-5，Content/Style rank 64/64，batch 1，梯度累积 4，训练分辨率 512，种子 0，FP16，原来的正交初始化，官方 fp16-fix VAE。直接调用现有官方训练文件，不打补丁，不追加训练轮数。
 不再随机裁掉横图区域：输入本身已经是 512×512，源码的裁剪不会损失边缘。源码已有的成对翻转行为仍保持原样。
