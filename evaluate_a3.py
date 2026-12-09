@@ -1,8 +1,7 @@
-"""A3 real-image editing using the official PairCustomization/ReNoise workflow.
+"""A3：真实图片风格编辑，输出数字艺术、绘画两张二行五列拼图。
 
-Upload to the PairCustomization repository root. Run with --custom-only for
-the four photos in data/realimage; omit that flag to include official examples.
-No changes to modules/ or evaluation_scripts/ are required.
+python evaluate_a3.py --fp16
+python evaluate_a3.py --layout-only --output-dir test_outputs/A3/运行目录
 """
 
 import argparse
@@ -12,11 +11,10 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
-import random
 import shutil
 import sys
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image
 
 
 CASES = [
@@ -46,256 +44,179 @@ STYLES = {
                      folder="05_painting"),
 }
 SEED, STEPS, CFG = 7865, 50, 5.0
-SIZE = 1024
 MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
 VAE = "madebyollin/sdxl-vae-fp16-fix"
 
 
-def font(size):
-    for name in ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-                 "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
-                 "C:/Windows/Fonts/arial.ttf"]:
-        if Path(name).is_file():
-            return ImageFont.truetype(name, size)
-    return ImageFont.load_default()
+def resolve(root, value):
+    return (root / Path(value).expanduser()).resolve()
 
 
-def wrap(draw, text, selected_font, width):
-    lines, current = [], ""
-    for word in text.split():
-        candidate = (current + " " + word).strip()
-        if current and draw.textlength(candidate, font=selected_font) > width:
-            lines.append(current)
-            current = word
-        else:
-            current = candidate
-    return lines + [current]
+def save_config(output, config):
+    (output / "run_config.json").write_text(
+        json.dumps(config, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
 
-def draw_sheet(rows, tile_size):
-    # Each row: case metadata plus three paths (None = intentionally not tested).
-    margin, gap, header = 24, 16, 140
-    width = margin * 2 + tile_size * 3 + gap * 2
-    title_font, small_font = font(26), font(18)
-    measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    labels = [wrap(measure, item["id"] + " | " + item["prompt"],
-                   small_font, width - margin * 2) for item, _ in rows]
-    row_heights = [len(lines) * 24 + 20 + tile_size + gap for lines in labels]
-    canvas = Image.new("RGB", (width, header + sum(row_heights) + margin), "white")
-    draw = ImageDraw.Draw(canvas)
-    draw.text((margin, 12), "A3 | Real-image style editing", font=title_font, fill="#12385e")
-    draw.text((margin, 49), "Seed 7865 | DDIM | 50 inversion / 50 edit steps | CFG 5 | FP16 editing",
-              font=small_font, fill="#555555")
-    for col, title in enumerate(["Input to inversion", "Digital art | 4 / 1000", "Painting | 6 / 600"]):
-        draw.text((margin + col * (tile_size + gap), 92), title,
-                  font=small_font, fill="#12385e")
-    y = header
-    for (_, paths), lines, row_height in zip(rows, labels, row_heights):
-        for i, line in enumerate(lines):
-            draw.text((margin, y + i * 24), line, font=small_font, fill="#12385e")
-        top = y + len(lines) * 24 + 12
-        for col, path in enumerate(paths):
-            left = margin + col * (tile_size + gap)
-            draw.rectangle((left, top, left + tile_size - 1, top + tile_size - 1), fill="#eeeeee")
-            if path is None:
-                draw.text((left + 20, top + 30), "Not tested in this case", font=small_font, fill="#666666")
-                continue
-            if not path.is_file():
-                raise FileNotFoundError(f"Missing result: {path}")
-            with Image.open(path) as img:
-                tile = ImageOps.contain(img.convert("RGB"), (tile_size, tile_size))
-            canvas.paste(tile, (left + (tile_size - tile.width) // 2,
-                                top + (tile_size - tile.height) // 2))
-        y += row_height
-    return canvas
-
-
-def build_layout(output, tile_size):
-    meta = json.loads((output / "run_config.json").read_text(encoding="utf-8"))
+def build_layout(output, height=512):
+    """仅排版时缩放：上排原图，下排结果，每列上下对齐。"""
+    config = json.loads((output / "run_config.json").read_text(encoding="utf-8"))
     target = output / "06_comparisons"
     target.mkdir(exist_ok=True)
-    rows, custom_rows = [], []
-    for case in meta["cases"]:
-        paths = [output / "02_inputs" / (case["id"] + ".png")]
-        for style, settings in STYLES.items():
-            paths.append(output / settings["folder"] / (case["id"] + ".png")
-                         if style in case["styles"] else None)
-        row = (case, paths)
-        rows.append(row)
-        if case["source"] == "custom":
-            custom_rows.append(row)
-        draw_sheet([row], tile_size).save(target / (case["id"] + "_comparison.png"))
-    draw_sheet(rows, tile_size).save(target / "A3_all_comparison.png")
-    if custom_rows:
-        draw_sheet(custom_rows, tile_size).save(target / "A3_custom_four_comparison.png")
-    print(f"Comparison sheets: {target}", flush=True)
+    for style, settings in config["styles"].items():
+        cases = [case for case in config["cases"] if style in case["styles"]]
+        if len(cases) != 5:
+            raise ValueError("每种风格需要五张照片，才能生成二行五列拼图")
+        columns = []
+        for case in cases:
+            original_path = output / case.get("input_file", f"02_inputs/{case['id']}.png")
+            result_path = output / settings["folder"] / (case["id"] + ".png")
+            with Image.open(original_path) as original:
+                width = max(1, round(original.width * height / original.height))
+                top = original.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+            with Image.open(result_path) as result:
+                bottom = result.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+            columns.append((top, bottom))
+        sheet = Image.new("RGB", (sum(top.width for top, _ in columns), 2 * height))
+        left = 0
+        for top, bottom in columns:
+            sheet.paste(top, (left, 0))
+            sheet.paste(bottom, (left, height))
+            left += top.width
+        path = target / f"A3_{style}_comparison.png"
+        sheet.save(path)
+        print(f"拼图：{path}", flush=True)
 
 
-def resolve(root, value):
-    path = Path(value).expanduser()
-    return (path if path.is_absolute() else root / path).resolve()
+def edit_case(case, settings, weight, args, output):
+    """原图直接反演，返回的潜变量直接用于风格编辑。"""
+    import torch
+    from diffusers import AutoencoderKL, DDIMScheduler
+    from modules import ReNoiseGetPipes, ReNoiseRunConfig, ReNoiseinvert, StableDiffusionXLImg2ImgPipelineLoraGuidance
 
+    inversion, unused = ReNoiseGetPipes("SDXL", "DDIM", device="cuda")
+    del unused
+    config = ReNoiseRunConfig(
+        model_type="SDXL", num_inference_steps=STEPS, num_inversion_steps=STEPS,
+        num_renoise_steps=1, scheduler_type="DDIM", perform_noise_correction=False,
+        inversion_max_step=1, seed=SEED,
+    )
+    with Image.open(case["absolute_source"]) as image:
+        _, inv_latent, _, all_latents = ReNoiseinvert(
+            image, case["prompt"], config, pipe_inversion=inversion,
+            pipe_inference=None, do_reconstruction=False, edit_cfg=CFG,
+        )
+    latent_path = output / "03_inversion_latents" / settings["folder"] / (case["id"] + ".pt")
+    latent_path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(inv_latent.detach().cpu(), latent_path)
+    del inversion, all_latents
+    gc.collect()
+    torch.cuda.empty_cache()
 
-def prepare_image(path, mode):
-    with Image.open(path) as original:
-        img = ImageOps.exif_transpose(original).convert("RGB")
-        original_size = img.size
-        if mode == "resize":
-            img = img.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-        else:
-            img = ImageOps.fit(img, (SIZE, SIZE), Image.Resampling.LANCZOS)
-        return img, original_size
+    vae = AutoencoderKL.from_pretrained(VAE, cache_dir=str(args.cache_dir), subfolder=None)
+    pipe = StableDiffusionXLImg2ImgPipelineLoraGuidance.from_pretrained(
+        MODEL, vae=vae, cache_dir=str(args.cache_dir))
+    pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config)
+    pipe.to(torch.device("cuda")).to(dtype=torch.float16)
+    pipe.load_lora_weights(str(weight), adapter_name="style_weights")
+    pipe.set_adapters(["style_weights"], 1)
+    image = pipe(
+        prompt=case["prompt"], negative_prompt=case["prompt"],
+        lora_prompt_add_on=settings["prompt"], num_inference_steps=STEPS,
+        strength=1.0, guidance_scale=CFG, denoising_start=0.0,
+        lora_guidance_scale=settings["scale"], start_LoRA_step=settings["start"],
+        lora_name="style_weights", image=inv_latent,
+    ).images[0]
+    result_path = output / settings["folder"] / (case["id"] + ".png")
+    image.save(result_path)
+    record = dict(result=str(result_path.relative_to(output)), result_size=list(image.size),
+                  latent=str(latent_path.relative_to(output)),
+                  editing_scheduler_class=type(pipe.scheduler).__name__,
+                  editing_scheduler_config=dict(pipe.scheduler.config))
+    del pipe, vae, inv_latent
+    gc.collect()
+    torch.cuda.empty_cache()
+    return record
 
 
 def generate(args, root, output):
-    # Set cache before importing Hugging Face modules; ReNoise's own loader also uses it.
-    cache = resolve(root, args.cache_dir)
-    os.environ["HF_HUB_CACHE"] = str(cache)
-    os.environ["HUGGINGFACE_HUB_CACHE"] = str(cache)
-    sys.path.insert(0, str(root))
-    os.chdir(root)  # Official modules use imports relative to the repository root.
-    import torch
-    import numpy as np
-    from diffusers import AutoencoderKL, DDIMScheduler
-    from modules import (ReNoiseGetPipes, ReNoiseRunConfig, ReNoiseinvert,
-                         StableDiffusionXLImg2ImgPipelineLoraGuidance)
-
-    if not torch.cuda.is_available():
-        raise RuntimeError("CUDA unavailable. Start the server in GPU mode first.")
-    cases = [dict(item) for item in CASES if not args.custom_only or item["source"] == "custom"]
-    if args.cases:
-        requested = set(args.cases)
-        available = {item["id"] for item in cases}
-        if requested - available:
-            raise ValueError(f"Unavailable case IDs: {sorted(requested - available)}")
-        cases = [item for item in cases if item["id"] in requested]
-    needed = {style for item in cases for style in item["styles"]}
-    weights = {"digital_art": resolve(root, args.art_lora),
-               "painting": resolve(root, args.painting_lora)}
-    for path in [resolve(root, item["path"]) for item in cases] + [weights[s] for s in needed]:
+    weights = dict(digital_art=resolve(root, args.art_lora), painting=resolve(root, args.painting_lora))
+    for path in list(weights.values()) + [resolve(root, case["path"]) for case in CASES]:
         if not path.is_file():
-            raise FileNotFoundError(f"Missing input/weight: {path}")
+            raise FileNotFoundError(path)
+    os.environ["HF_HUB_CACHE"] = os.environ["HUGGINGFACE_HUB_CACHE"] = str(args.cache_dir)
+    os.chdir(root)
+    sys.path.insert(0, str(root))
+    import torch
+    if not torch.cuda.is_available():
+        raise RuntimeError("请先启动 GPU 模式")
     output.mkdir(parents=True, exist_ok=False)
-    for folder in ["01_originals", "02_inputs", "03_inversion_latents",
-                   "04_digital_art", "05_painting", "06_comparisons"]:
+    for folder in ["01_originals", "03_inversion_latents", "04_digital_art", "05_painting"]:
         (output / folder).mkdir()
-    versions = {}
-    for package in ["torch", "diffusers", "transformers", "peft", "Pillow"]:
+    config = dict(
+        status="preparing", model=MODEL, vae=VAE, seed=SEED, steps=STEPS, cfg=CFG,
+        scheduler="DDIM", edit_precision="float16", preprocessing="pipeline_default",
+        styles=STYLES, cases=[dict(case) for case in CASES],
+        weights={key: str(value) for key, value in weights.items()},
+        renoise=dict(num_renoise_steps=1, inversion_max_step=1, perform_noise_correction=False),
+        generated=0, inverted=0, results=[], versions={},
+    )
+    for name in ["torch", "diffusers", "transformers", "peft", "Pillow"]:
         try:
-            versions[package] = importlib.metadata.version(package)
+            config["versions"][name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
-            versions[package] = "unknown"
-    meta = dict(model=MODEL, vae=VAE, seed=SEED, steps=STEPS, cfg=CFG,
-                scheduler="DDIM", edit_precision="float16", size=[SIZE, SIZE],
-                preprocessing=args.resize_mode, styles=STYLES,
-                renoise=dict(num_renoise_steps=1, inversion_max_step=1,
-                             perform_noise_correction=False),
-                cases=cases, weights={key: str(val) for key, val in weights.items()},
-                cache_dir=str(cache), versions=versions, status="preparing")
-
-    def save_meta(status):
-        meta["status"] = status
-        (output / "run_config.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    def reset_seed():
-        random.seed(SEED)
-        np.random.seed(SEED)
-        torch.manual_seed(SEED)
-
-    for item in cases:
-        path = resolve(root, item["path"])
-        img, original_size = prepare_image(path, args.resize_mode)
-        shutil.copy2(path, output / "01_originals" / (item["id"] + path.suffix.lower()))
-        img.save(output / "02_inputs" / (item["id"] + ".png"))
-        item["original_size"] = list(original_size)
-        item["absolute_source"] = str(path)
-    save_meta("inverting")
-
-    # Same factory and RunConfig as evaluation_scripts/evaluate_real_image.py.
-    reset_seed()
-    inversion, unused_inference = ReNoiseGetPipes("SDXL", "DDIM", device="cuda")
-    del unused_inference
-    gc.collect()
-    torch.cuda.empty_cache()
-    config = ReNoiseRunConfig(model_type="SDXL", num_inference_steps=STEPS,
-                             num_inversion_steps=STEPS, num_renoise_steps=1,
-                             scheduler_type="DDIM", perform_noise_correction=False,
-                             inversion_max_step=1, seed=SEED)
-    for item in cases:
-        print(f"Inverting {item['id']}: {item['prompt']}", flush=True)
-        reset_seed()
-        with Image.open(output / "02_inputs" / (item["id"] + ".png")) as image:
-            result = ReNoiseinvert(image.convert("RGB"), item["prompt"], config,
-                                   pipe_inversion=inversion, pipe_inference=None,
-                                   do_reconstruction=False, edit_cfg=CFG)
-        latent = result[1].detach().cpu().clone()
-        torch.save(latent, output / "03_inversion_latents" / (item["id"] + ".pt"))
-        item["latent_shape"] = list(latent.shape)
-        del result, latent
-        save_meta("inverting")
-    del inversion
-    gc.collect()
-    torch.cuda.empty_cache()
-
-    # Load a fresh editing pipeline per style, so the other LoRA cannot remain active.
-    for style, settings in STYLES.items():
-        if style not in needed:
-            continue
-        save_meta("editing_" + style)
-        vae = AutoencoderKL.from_pretrained(VAE, cache_dir=str(cache), subfolder=None)
-        pipe = StableDiffusionXLImg2ImgPipelineLoraGuidance.from_pretrained(
-            MODEL, vae=vae, cache_dir=str(cache))
-        pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config)
-        pipe.to(device="cuda", dtype=torch.float16)
-        pipe.load_lora_weights(str(weights[style]), adapter_name="style_weights")
-        pipe.set_adapters(["style_weights"], 1)
-        meta.setdefault("editing_scheduler_configs", {})[style] = dict(pipe.scheduler.config)
-        for item in cases:
-            if style not in item["styles"]:
-                continue
-            print(f"Editing {item['id']} / {style}", flush=True)
-            latent = torch.load(output / "03_inversion_latents" / (item["id"] + ".pt"),
-                                map_location="cpu", weights_only=True)
-            reset_seed()
-            with torch.inference_mode():
-                image = pipe(prompt=item["prompt"], negative_prompt=item["prompt"],
-                             lora_prompt_add_on=settings["prompt"], num_inference_steps=STEPS,
-                             strength=1.0, guidance_scale=CFG, denoising_start=0.0,
-                             lora_guidance_scale=settings["scale"], start_LoRA_step=settings["start"],
-                             lora_name="style_weights",
-                             image=latent.clone().to(device="cuda", dtype=torch.float16)).images[0]
-            image.save(output / settings["folder"] / (item["id"] + ".png"))
-            del image, latent
-        del pipe, vae
-        gc.collect()
-        torch.cuda.empty_cache()
-    save_meta("complete")
+            config["versions"][name] = "unknown"
+    save_config(output, config)
+    try:
+        for case in config["cases"]:
+            source = resolve(root, case["path"])
+            copied = output / "01_originals" / (case["id"] + source.suffix.lower())
+            shutil.copy2(source, copied)
+            case["absolute_source"] = str(source)
+            case["input_file"] = str(copied.relative_to(output))
+            with Image.open(source) as image:
+                case["original_size"] = list(image.size)
+            for style in case["styles"]:
+                print(f"生成：{case['id']} / {style}", flush=True)
+                result = edit_case(case, STYLES[style], weights[style], args, output)
+                config["results"].append(dict(case=case["id"], style=style, **result))
+                config["generated"] += 1
+                config["inverted"] += 1
+                config["status"] = "generating"
+                save_config(output, config)
+        config["status"] = "complete"
+    except BaseException as error:
+        config.update(status="failed", error=str(error))
+        raise
+    finally:
+        save_config(output, config)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project-root", default=str(Path(__file__).resolve().parent))
-    parser.add_argument("--output-dir", help="New run directory; existing directory only with --layout-only")
-    parser.add_argument("--cache-dir", default=os.environ.get("HF_HUB_CACHE", "/root/autodl-tmp/model-cache/huggingface/hub"))
-    parser.add_argument("--art-lora", default="example_loras/lora-dog-digital-art-style.safetensors")
-    parser.add_argument("--painting-lora", default="example_loras/lora-man-painting-style.safetensors")
-    parser.add_argument("--custom-only", action="store_true", help="Only the four photos in data/realimage")
-    parser.add_argument("--cases", nargs="+", help="Optional exact IDs, e.g. A3-4_cat A3-6_man")
-    parser.add_argument("--resize-mode", choices=["resize", "center-crop"], default="resize",
-                        help="resize keeps all content but changes aspect ratio; center-crop cuts edges")
-    parser.add_argument("--tile-size", type=int, default=512)
-    parser.add_argument("--layout-only", action="store_true", help="Rebuild sheets without loading models")
+    parser.add_argument("--project-root", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--cache-dir", type=Path,
+                        default=Path(os.environ.get("HF_HUB_CACHE", "/root/autodl-tmp/model-cache/huggingface/hub")))
+    parser.add_argument("--art-lora", type=Path, default=Path("example_loras/lora-dog-digital-art-style.safetensors"))
+    parser.add_argument("--painting-lora", type=Path, default=Path("example_loras/lora-man-painting-style.safetensors"))
+    parser.add_argument("--display-height", type=int, default=512, help="拼图中每行图片的显示高度")
+    parser.add_argument("--fp16", action="store_true", default=True, help="使用 FP16 编辑")
+    parser.add_argument("--layout-only", action="store_true")
     args = parser.parse_args()
-    if args.tile_size < 384:
-        parser.error("--tile-size must be at least 384 for readable labels")
-    if args.layout_only and not args.output_dir:
-        parser.error("--layout-only requires --output-dir")
-    root = Path(args.project_root).expanduser().resolve()
-    output = resolve(root, args.output_dir) if args.output_dir else root / "test_outputs" / "A3" / datetime.now().strftime("%Y%m%d_%H%M%S")
+    if args.display_height < 1:
+        parser.error("显示高度必须为正数")
+    if args.layout_only and args.output_dir is None:
+        parser.error("--layout-only 需要指定 --output-dir")
+    root = args.project_root.resolve()
+    args.cache_dir = resolve(root, args.cache_dir)
+    output = resolve(root, args.output_dir) if args.output_dir else (
+        root / "test_outputs/A3" / datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
     if not args.layout_only:
+        if output.exists():
+            parser.error(f"目录已存在，请选择新的输出目录：{output}")
+        print(f"输出目录：{output}", flush=True)
         generate(args, root, output)
-    build_layout(output, args.tile_size)
-    print(f"Finished: {output}")
+    build_layout(output, args.display_height)
 
 
 if __name__ == "__main__":
