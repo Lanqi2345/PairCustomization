@@ -1,0 +1,35 @@
+{
+  "version": "simple_dog",
+  "content_prompt": "A photo of a sbu dog",
+  "style_prompt": "in traditional Chinese ink painting style",
+  "training_size": [
+    512,
+    512
+  ],
+  "provenance": "AI-generated dog photograph and referenced style edit using built-in image_gen; not an official artist-created pair",
+  "preprocessing": "EXIF transpose, RGB, full square resized with LANCZOS; no cropping or alignment warp",
+  "design": "Single frontal dog, head and chest, simple background, no text or props; photo paired with ink style",
+  "limitations": "Major geometry visually similar; generated style edits are not pixel-perfect. Training improvement is not guaranteed.",
+  "generation_prompt_summary": {
+    "real": "Photorealistic frontal tan-and-white beagle head-and-chest, closed mouth, plain warm-gray background, no accessories or objects",
+    "styled": "Same portrait with simplified monochrome Chinese ink washes on blank warm rice paper"
+  },
+  "files": {
+    "real": {
+      "path": "real/dog.png",
+      "original_size": [
+        1254,
+        1254
+      ],
+      "sha256": "919e386f65a7e7ced7863f1810a8913a08201e599cdb6b72f33df45cbf3bd546"
+    },
+    "styled": {
+      "path": "styled/dog.png",
+      "original_size": [
+        1254,
+        1254
+      ],
+      "sha256": "0880e5fbce8cfb8b4f2cfe3b63a6947b9575bd925ff53c797bed51baf4127b89"
+    }
+  }
+}
