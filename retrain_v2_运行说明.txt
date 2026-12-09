@@ -1,0 +1,74 @@
+B2/B3 重训 v2
+
+新数据：
+  B2 data/tram_poster_style_v2/real/train.png
+     data/tram_poster_style_v2/styled/train.png
+     内容词 A photo of a sbu tram on a street
+     风格词 in vintage poster style
+  B3 data/wash_drawing_style_v2/real/image.png
+     data/wash_drawing_style_v2/styled/image.png
+     内容词 A photo of a sbu pine tree
+     风格词 in traditional Chinese ink painting style
+
+这些是 imagegen 生成的内容图及参照内容图编辑的风格图，不是实拍照片或论文原始艺术家数据。两组都为 512×512 RGB，无文字、印章与水印。主要轮廓和布局已目视核对，不能保证逐像素配准，也不能保证重训后一定改善。
+完整生成图在各数据目录 source_images/；提示词记录在 data/retrain_v2_generation_prompts.json；总览为 data/retrain_v2_pairs.png。
+
+旧 data/tram_poster_style、data/wash_drawing_style 及其权重保持不动。
+
+1. 上传
+
+将 retrain_v2_bundle.zip 上传到服务器 PairCustomization 仓库根目录并解压：
+
+unzip -n retrain_v2_bundle.zip
+
+原 training_scripts/train_pair_customization_lora_sdxl.py 和 evaluate_c.py 必须保留。新入口会调用它们，不改写它们。
+
+2. 启动 GPU 实例并激活原训练环境
+
+若当前在 z2-venv 中，先执行 deactivate。然后：
+
+conda activate PairCustomization
+nvidia-smi
+python -c "import torch; print(torch.cuda.is_available())"
+
+应能看到显卡，CUDA 检查为 True。不需要重新创建环境或安装一套新依赖。
+
+3. 检查配置
+
+python train_retrain_v2.py poster --dry-run
+python train_retrain_v2.py ink --dry-run
+
+确认图片、提示词和输出目录均带 v2。脚本会检查每个 real/styled 目录只有一张图、尺寸和哈希与准备记录一致。
+
+4. 顺序训练，两条命令不并行
+
+python train_retrain_v2.py poster
+python train_retrain_v2.py ink
+
+直接用 python 启动即可；入口内部会用当前 Python 启动单进程 accelerate。不要再在外面套一层 accelerate launch。
+如 B1 确实使用了梯度检查点，可给两条命令分别追加 --gradient-checkpointing，并保留记录。
+
+训练参数仍是：750 步，250 步开始训练风格权重，学习率 1e-5，Content/Style rank 64/64，batch 1，梯度累积 4，训练分辨率 512，种子 0，FP16，原来的正交初始化，官方 fp16-fix VAE。直接调用现有官方训练文件，不打补丁，不追加训练轮数。
+不再随机裁掉横图区域：输入本身已经是 512×512，源码的裁剪不会损失边缘。源码已有的成对翻转行为仍保持原样。
+
+5. 权重与训练记录
+
+example_loras/tram_poster_style_v2/pytorch_lora_weights.safetensors
+example_loras/wash_drawing_style_v2/pytorch_lora_weights.safetensors
+
+每组目录还保存 retrain_v2_config.json、训练日志和官方 checkpoint。入口拒绝覆盖非空目录；若中断，先看失败记录，不能直接删掉已训练的结果再运行。
+保持验证图和损失记录，用来检查新图片对的学习效果。新数据更换了 B3 主体及多项视觉因素，效果变化不能仅归因于其中某一个数据因素。
+
+6. 训练后复测
+
+python evaluate_c_retrain_v2.py
+
+默认只跑 C4、C5、C6、C7；使用新 v2 权重。B3 推理词已与训练词统一，末尾带 style。其余提示词、种子和强度沿用 C 实验。
+如只想先看文生图：
+
+python evaluate_c_retrain_v2.py --experiments C4 C6
+
+结果另存 test_outputs/C_retrain_v2/时间/，沿用原 C 的按风格分目录及自动拼图。原 C 脚本不改，旧结果保留。
+使用原 A1/A3 输出作复用来源时，它们的结果目录和保存的 .pt 潜变量需要在服务器上保留；缺少时，原 C 逻辑会补生成或补反演。
+
+本机已验证数据尺寸、输入数量、训练命令构造和复测参数。实际 GPU 训练尚未在本机执行。

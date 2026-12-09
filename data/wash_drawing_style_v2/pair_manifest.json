@@ -1,0 +1,30 @@
+{
+  "version": "v2",
+  "content_prompt": "A photo of a sbu pine tree",
+  "style_prompt": "in traditional Chinese ink painting style",
+  "training_size": [
+    512,
+    512
+  ],
+  "provenance": "AI-generated source photo and referenced style edit using built-in image_gen",
+  "preprocessing": "EXIF transpose, RGB, full square resized to 512 with LANCZOS; no crop or geometric alignment warp",
+  "limitations": "Visually matched major structure; not guaranteed pixel-perfect. Style-transfer quality needs training validation.",
+  "files": {
+    "real": {
+      "path": "real/image.png",
+      "original_size": [
+        1254,
+        1254
+      ],
+      "sha256": "e0fe6c9db7c053ad0a8c76378924288518f6a4dfffd4854ef295299ffe85ba58"
+    },
+    "styled": {
+      "path": "styled/image.png",
+      "original_size": [
+        1254,
+        1254
+      ],
+      "sha256": "ae8f7f11b75a933e4bf59e69a0ddc06a1f171c109f3cd9b28ba88dcc69a91fbe"
+    }
+  }
+}

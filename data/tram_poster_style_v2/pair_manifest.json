@@ -1,0 +1,30 @@
+{
+  "version": "v2",
+  "content_prompt": "A photo of a sbu tram on a street",
+  "style_prompt": "in vintage poster style",
+  "training_size": [
+    512,
+    512
+  ],
+  "provenance": "AI-generated source photo and referenced style edit using built-in image_gen",
+  "preprocessing": "EXIF transpose, RGB, full square resized to 512 with LANCZOS; no crop or geometric alignment warp",
+  "limitations": "Visually matched major structure; not guaranteed pixel-perfect. Style-transfer quality needs training validation.",
+  "files": {
+    "real": {
+      "path": "real/train.png",
+      "original_size": [
+        1254,
+        1254
+      ],
+      "sha256": "c22e7b24cd02e5f5c2b16c5b344848b599dd260b48083e3f8c97a8bdfdc326c6"
+    },
+    "styled": {
+      "path": "styled/train.png",
+      "original_size": [
+        1254,
+        1254
+      ],
+      "sha256": "989eab0ffb88e26f71c9fe6b1f74a11fe1cc0ca594716e036ae6c38f6d46fcb6"
+    }
+  }
+}
