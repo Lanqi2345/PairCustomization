@@ -57,8 +57,16 @@ def save_config(output, config):
         json.dumps(config, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
 
+def prepare_image(path, long_edge=1024):
+    """按长边等比例缩放，宽高取为 8 的倍数，不裁剪。"""
+    with Image.open(path) as image:
+        scale = long_edge / max(image.size)
+        size = tuple(max(8, round(length * scale / 8) * 8) for length in image.size)
+        return image.copy() if image.size == size else image.resize(size, Image.Resampling.LANCZOS)
+
+
 def build_layout(output, height=512):
-    """仅排版时缩放：上排原图，下排结果，每列上下对齐。"""
+    """上排实际输入图，下排结果，每列上下对齐。"""
     config = json.loads((output / "run_config.json").read_text(encoding="utf-8"))
     target = output / "06_comparisons"
     target.mkdir(exist_ok=True)
@@ -88,7 +96,7 @@ def build_layout(output, height=512):
 
 
 def edit_case(case, settings, weight, args, output):
-    """原图直接反演，返回的潜变量直接用于风格编辑。"""
+    """输入图反演，返回的潜变量直接用于风格编辑。"""
     import torch
     from diffusers import AutoencoderKL, DDIMScheduler
     from modules import ReNoiseGetPipes, ReNoiseRunConfig, ReNoiseinvert, StableDiffusionXLImg2ImgPipelineLoraGuidance
@@ -100,7 +108,7 @@ def edit_case(case, settings, weight, args, output):
         num_renoise_steps=1, scheduler_type="DDIM", perform_noise_correction=False,
         inversion_max_step=1, seed=SEED,
     )
-    with Image.open(case["absolute_source"]) as image:
+    with Image.open(case["absolute_input"]) as image:
         _, inv_latent, _, all_latents = ReNoiseinvert(
             image, case["prompt"], config, pipe_inversion=inversion,
             pipe_inference=None, do_reconstruction=False, edit_cfg=CFG,
@@ -150,11 +158,12 @@ def generate(args, root, output):
     if not torch.cuda.is_available():
         raise RuntimeError("请先启动 GPU 模式")
     output.mkdir(parents=True, exist_ok=False)
-    for folder in ["01_originals", "03_inversion_latents", "04_digital_art", "05_painting"]:
+    for folder in ["01_originals", "02_inputs", "03_inversion_latents", "04_digital_art", "05_painting"]:
         (output / folder).mkdir()
     config = dict(
         status="preparing", model=MODEL, vae=VAE, seed=SEED, steps=STEPS, cfg=CFG,
-        scheduler="DDIM", edit_precision="float16", preprocessing="pipeline_default",
+        scheduler="DDIM", edit_precision="float16", preprocessing="keep_aspect_long_edge",
+        input_long_edge=args.long_edge, input_size_multiple=8,
         styles=STYLES, cases=[dict(case) for case in CASES],
         weights={key: str(value) for key, value in weights.items()},
         renoise=dict(num_renoise_steps=1, inversion_max_step=1, perform_noise_correction=False),
@@ -172,9 +181,14 @@ def generate(args, root, output):
             copied = output / "01_originals" / (case["id"] + source.suffix.lower())
             shutil.copy2(source, copied)
             case["absolute_source"] = str(source)
-            case["input_file"] = str(copied.relative_to(output))
             with Image.open(source) as image:
                 case["original_size"] = list(image.size)
+            prepared = output / "02_inputs" / (case["id"] + ".png")
+            image = prepare_image(source, args.long_edge)
+            image.save(prepared)
+            case["input_size"] = list(image.size)
+            case["input_file"] = str(prepared.relative_to(output))
+            case["absolute_input"] = str(prepared)
             for style in case["styles"]:
                 print(f"生成：{case['id']} / {style}", flush=True)
                 result = edit_case(case, STYLES[style], weights[style], args, output)
@@ -200,11 +214,14 @@ def main():
     parser.add_argument("--art-lora", type=Path, default=Path("example_loras/lora-dog-digital-art-style.safetensors"))
     parser.add_argument("--painting-lora", type=Path, default=Path("example_loras/lora-man-painting-style.safetensors"))
     parser.add_argument("--display-height", type=int, default=512, help="拼图中每行图片的显示高度")
+    parser.add_argument("--long-edge", type=int, default=1024, help="输入长边目标尺寸，需为 8 的倍数")
     parser.add_argument("--fp16", action="store_true", default=True, help="使用 FP16 编辑")
     parser.add_argument("--layout-only", action="store_true")
     args = parser.parse_args()
     if args.display_height < 1:
         parser.error("显示高度必须为正数")
+    if args.long_edge < 64 or args.long_edge % 8:
+        parser.error("输入长边需至少为 64，且为 8 的倍数")
     if args.layout_only and args.output_dir is None:
         parser.error("--layout-only 需要指定 --output-dir")
     root = args.project_root.resolve()
