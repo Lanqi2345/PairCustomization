@@ -182,6 +182,9 @@ def main():
                      _d1_initialize=initialize_independent_bases, _d1_check_optimizer=check_optimizer)
     exec(compiled, namespace)
     args = namespace["parse_args"](argv)
+    # The original __main__ block also binds args globally. Dataset helpers
+    # read that binding instead of receiving the training arguments directly.
+    namespace["args"] = args
     if Path(args.output_dir).resolve() != output or args.train_text_encoder or args.resume_from_checkpoint or args.push_to_hub:
         parser.error("Unsupported output override, resume, text-encoder training or Hub upload.")
     output.mkdir(parents=True, exist_ok=True)
