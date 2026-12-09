@@ -1,35 +1,17 @@
-"""C1-C7 evaluation. Upload this standalone script to the PairCustomization root.
+"""C1—C7：官方与自训练权重的复测。"""
 
-python evaluate_c.py
-python evaluate_c.py --experiments C1 C2
-python evaluate_c.py --layout-only --output-dir test_outputs/C/RUN
-
-Matching completed A1/A2/A3 runs are discovered automatically. Explicitly select
-them with --a1-dir/--a2-dir/--a3-dir. Missing controls are generated, never omitted.
-"""
-
-import argparse
-from datetime import datetime
-import gc
-import importlib.metadata
 import json
-import os
-from pathlib import Path
-import random
 import shutil
-import sys
+from pathlib import Path
+from PIL import Image
+import evaluation_common as ec
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
-
-MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
-VAE = "madebyollin/sdxl-vae-fp16-fix"
-SEED, INV_SEED, STEPS, SIZE = 1234123, 7865, 50, 1024
 STYLES = {
     "B1": dict(folder="01_B1_digital_art", text="in digital art style",
                weight="example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors"),
     "B2": dict(folder="02_B2_vintage_poster", text="in vintage poster style",
                weight="example_loras/tram_poster_style/pytorch_lora_weights.safetensors"),
-    "B3": dict(folder="03_B3_ink_painting", text="in traditional Chinese ink painting",
+    "B3": dict(folder="03_B3_ink_painting", text="in traditional Chinese ink painting style",
                weight="example_loras/wash_drawing_style/pytorch_lora_weights.safetensors"),
 }
 A1_PROMPTS = [
@@ -55,13 +37,8 @@ EXPERIMENTS = {
 }
 
 
-def resolve(root, value):
-    path = Path(value).expanduser()
-    return (path if path.is_absolute() else root / path).resolve()
-
-
 def make_plan(selected):
-    """Serializable plan: each cell is an actual image, with explicit generation settings."""
+    """按实验编号列出提示词、权重和结果路径。"""
     rows = {name: [] for name in selected}
 
     def add(exp, key, prompt, specs):
@@ -102,453 +79,263 @@ def make_plan(selected):
     return rows
 
 
-def get_font(size):
-    for path in ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-                 "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf", "C:/Windows/Fonts/arial.ttf"]:
-        if Path(path).is_file():
-            return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
-
-
-def wrap(draw, text, font, width):
-    lines, current = [], ""
-    for word in text.split():
-        candidate = (current + " " + word).strip()
-        if current and draw.textlength(candidate, font=font) > width:
-            lines.append(current)
-            current = word
-        else:
-            current = candidate
-    return lines + [current]
-
-
-def draw_sheet(output, exp, rows, tile):
-    _, title, columns = EXPERIMENTS[exp]
-    margin, gap, header = 24, 16, 150
-    width = margin * 2 + len(columns) * tile + (len(columns) - 1) * gap
-    small, large = get_font(18), get_font(28)
-    measuring = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    labels = [wrap(measuring, row["id"] + " | " + row["prompt"], small, width - margin * 2) for row in rows]
-    heights = [len(lines) * 24 + 20 + tile + gap for lines in labels]
-    sheet = Image.new("RGB", (width, header + sum(heights) + margin), "white")
-    draw = ImageDraw.Draw(sheet)
-    draw.text((margin, 12), exp + " | " + title, font=large, fill="#12385e")
-    if exp in ["C3", "C5", "C7"]:
-        caption = "Real image | DDIM | seed 7865 | 50 / 50 steps | CFG 5 | style 4 | start 1000"
-    elif exp == "C2":
-        caption = "Text to image | seed 1234123 | 50 steps | CFG 7.5 | styles 4.5 + 4.5"
-    else:
-        caption = "Text to image | seed 1234123 | 50 steps | CFG 5 | style 4"
-    for i, line in enumerate(wrap(draw, caption, small, width - margin * 2)):
-        draw.text((margin, 50 + i * 23), line, font=small, fill="#555555")
-    for col, name in enumerate(columns):
-        draw.text((margin + col * (tile + gap), 110), name, font=small, fill="#12385e")
-    y = header
-    for row, lines, height in zip(rows, labels, heights):
-        for i, line in enumerate(lines):
-            draw.text((margin, y + i * 24), line, font=small, fill="#12385e")
-        for col, cell in enumerate(row["cells"]):
-            path = output / cell["file"]
-            if not path.is_file():
-                raise FileNotFoundError(f"Missing result for layout: {path}")
-            with Image.open(path) as original:
-                img = ImageOps.contain(original.convert("RGB"), (tile, tile))
-            x, top = margin + col * (tile + gap), y + len(lines) * 24 + 12
-            draw.rectangle((x, top, x + tile - 1, top + tile - 1), fill="#eeeeee")
-            sheet.paste(img, (x + (tile - img.width) // 2, top + (tile - img.height) // 2))
-        y += height
-    return sheet
-
-
-def build_layout(output, tile):
+def build_layout(output, height=512):
     meta = json.loads((output / "run_config.json").read_text(encoding="utf-8"))
-    for exp, rows in meta["experiments"].items():
-        target = output / STYLES[EXPERIMENTS[exp][0]]["folder"] / "comparisons"
-        target.mkdir(parents=True, exist_ok=True)
-        draw_sheet(output, exp, rows, tile).save(target / f"{exp}_all.png")
-        for row in rows:
-            draw_sheet(output, exp, [row], tile).save(target / f"{exp}_{row['id']}.png")
-    print(f"Style-specific comparison sheets saved under: {output}", flush=True)
+    for name, rows in meta["experiments"].items():
+        matrix = [[output / row["cells"][i]["file"] for row in rows] for i in range(len(rows[0]["cells"]))]
+        target = output / meta["styles"][EXPERIMENTS[name][0]]["folder"] / "comparisons" / f"{name}_all.png"
+        ec.stitch(matrix, target, height)
 
 
-def choose_source(root, kind, explicit, resize_mode, expected_weights=None):
-    """Only reuse outputs from the earlier scripts when their recorded settings match."""
-    candidates = [resolve(root, explicit)] if explicit else sorted(
-        (root / "test_outputs" / kind).glob("*/run_config.json"), reverse=True)
-    for candidate in candidates:
-        folder = candidate if explicit else candidate.parent
-        try:
-            meta = json.loads((folder / "run_config.json").read_text(encoding="utf-8"))
-            expected = dict(model=MODEL, vae=VAE, seed=INV_SEED if kind == "A3" else SEED,
-                            steps=STEPS, cfg=7.5 if kind == "A2" else 5.0, status="complete")
-            if kind == "A3":
-                expected.update(size=[SIZE, SIZE], preprocessing=resize_mode, scheduler="DDIM", edit_precision="float16")
-                if meta.get("renoise") != dict(num_renoise_steps=1, inversion_max_step=1, perform_noise_correction=False):
-                    raise ValueError("ReNoise settings differ")
-                if meta.get("styles", {}).get("digital_art", {}).get("scale") != 4.0 or meta.get("styles", {}).get("digital_art", {}).get("start") != 1000:
-                    raise ValueError("A3 digital art settings differ")
+
+def recorded_path(root, value):
+    text = str(value).replace(chr(92), "/")
+    return ec.resolve(root, text.rsplit("PairCustomization/", 1)[-1])
+
+
+def find_sources(args, root):
+    """只选择生成方式、参数和依赖版本相同的 A 实验。"""
+    sources = {}
+    current = ec.versions()
+    for kind in ["A1", "A2", "A3"]:
+        explicit = getattr(args, kind.lower() + "_dir")
+        candidates = [ec.resolve(root, explicit)] if explicit else [
+            path.parent for path in sorted((root / "test_outputs" / kind).glob("*/run_config.json"), reverse=True)]
+        reasons = []
+        for folder in candidates:
+            try:
+                meta = json.loads((folder / "run_config.json").read_text(encoding="utf-8"))
+                expected = dict(status="complete", model=ec.MODEL, vae=ec.VAE, steps=50,
+                                seed=7865 if kind == "A3" else 1234123, cfg=7.5 if kind == "A2" else 5.0)
+                expected["edit_precision" if kind == "A3" else "precision"] = "float16"
+                if any(meta.get(key) != value for key, value in expected.items()):
+                    raise ValueError("模型、采样参数或精度不匹配")
+                for name in ["torch", "diffusers", "transformers", "peft"]:
+                    value = current[name]
+                    if value != "not installed" and meta.get("versions", {}).get(name) != value:
+                        raise ValueError(f"依赖版本不同：{name}")
+                if kind in ["A1", "A2"]:
+                    if not meta.get("noise", "").startswith("Pipeline default;"):
+                        raise ValueError("不是管线默认噪声的生成方式")
+                    if (meta.get("width"), meta.get("height")) != (1024, 1024):
+                        raise ValueError("生成尺寸与 SDXL 默认尺寸不同")
+                    if meta.get("scheduler_class") != "EulerDiscreteScheduler":
+                        raise ValueError("文生图调度器不是模型默认的 Euler")
+                    if not isinstance(meta.get("scheduler_config"), dict):
+                        raise ValueError("缺少调度器配置记录")
+                if kind == "A1" and (meta.get("style") != ec.STYLE or meta.get("style_guidance") != 4.0 or meta.get("adapter_scale") != 1.0):
+                    raise ValueError("单风格设置不同")
+                if kind == "A2" and (meta.get("mixed_style_guidance") != [4.5, 4.5] or meta.get("mixed_start_LoRA_step") != 800):
+                    raise ValueError("混合风格设置不同")
+                if kind == "A3":
+                    if meta.get("preprocessing") not in ["pipeline_default", "keep_aspect_long_edge"]:
+                        raise ValueError("真实图片输入处理方式不同")
+                    if meta.get("scheduler") != "DDIM" or meta.get("renoise") != dict(num_renoise_steps=1,inversion_max_step=1,perform_noise_correction=False):
+                        raise ValueError("反演设置不同")
+                    if meta.get("preprocessing") == "keep_aspect_long_edge":
+                        edge = meta.get("input_long_edge",0)
+                        if edge < 64 or edge % 8 or meta.get("input_size_multiple") != 8:
+                            raise ValueError("等比缩放尺寸记录无效")
+                sources[kind] = (folder, meta)
+                print(f"复用来源 {kind}：{folder}")
+                break
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                reasons.append(f"{folder}: {error}")
+        if explicit and kind not in sources:
+            raise ValueError("指定的 A 实验不能复用：" + "; ".join(reasons))
+        if not explicit and kind not in sources:
+            print(f"{kind} 未找到匹配结果，缺失项目将重新生成")
+    return sources
+
+
+def prepare_reuse(root, sources, jobs, weights):
+    copied, inputs, latents = {}, {}, {}
+    a3 = sources.get("A3")
+    real_ids = {row["id"] for _, row, cell in jobs if cell["method"] in ["input", "edit"]}
+    for key in real_ids:
+        with Image.open(root / REAL[key][0]) as image:
+            if a3 and a3[1]["preprocessing"] == "keep_aspect_long_edge":
+                scale = a3[1]["input_long_edge"] / max(image.size)
+                size = tuple(max(8, round(side * scale / 8) * 8) for side in image.size)
+                inputs[key] = image.copy() if image.size == size else image.resize(size, Image.Resampling.LANCZOS)
             else:
-                expected.update(width=SIZE, height=SIZE, precision="float16")
-                if not meta.get("scheduler_class") or not meta.get("scheduler_config"):
-                    raise ValueError("Missing scheduler metadata")
-                if not (folder / "initial_latents.pt").is_file():
-                    raise ValueError("Missing saved initial noise")
-                if kind == "A1" and meta.get("style_guidance") != 4.0:
-                    raise ValueError("A1 style guidance differs")
-                if kind == "A2" and meta.get("mixed_style_guidance") != [4.5, 4.5]:
-                    raise ValueError("A2 mixed guidance differs")
-                if kind == "A2" and meta.get("mixed_start_LoRA_step") != 800:
-                    raise ValueError("A2 mixed threshold differs")
-                if meta.get("adapter_scale") != 1.0:
-                    raise ValueError("Adapter scale differs")
-            for key, value in expected.items():
-                if meta.get(key) != value:
-                    raise ValueError(f"{key}: expected {value!r}, found {meta.get(key)!r}")
-            if expected_weights:
-                recorded = ({"official_art": meta.get("lora_path")} if kind == "A1" else
-                            {"official_art": meta.get("art_lora"), "official_painting": meta.get("painting_lora")} if kind == "A2" else
-                            {"official_art": meta.get("weights", {}).get("digital_art")})
-                for key, value in recorded.items():
-                    if not value or resolve(root, value) != expected_weights[key]:
-                        raise ValueError(f"Recorded {key} path differs from the selected official weight")
-            print(f"Matched {kind} source: {folder}", flush=True)
-            return folder, meta
-        except (OSError, ValueError, KeyError) as error:
-            if explicit:
-                raise ValueError(f"Cannot reuse explicitly selected {kind} run {folder}: {error}") from error
-            print(f"Skipping incompatible {kind} run {folder}: {error}", flush=True)
-    return None
+                inputs[key] = image.copy()
+    for kind in ["A1", "A2"]:
+        if kind not in sources:
+            continue
+        folder, meta = sources[kind]
+        matched_weight = (recorded_path(root, meta["lora_path"]) == weights["official_art"] if kind == "A1" else
+                          recorded_path(root, meta["art_lora"]) == weights["official_art"] and
+                          recorded_path(root, meta["painting_lora"]) == weights["official_painting"])
+        if not matched_weight:
+            continue
+        prompts = {item["prompt"]: item["id"] for item in meta["prompts"]}
+        for _, row, cell in jobs:
+            if row["prompt"] not in prompts:
+                continue
+            group = None
+            if kind == "A1":
+                if cell["method"] == "base": group = "01_base_sdxl"
+                if cell["method"] == "text": group = "02_text_only_style"
+                if cell["method"] == "style" and cell["weight"] == "official_art": group = "03_official_lora"
+            elif cell["method"] == "mixed" and cell["weight"] == "official_art":
+                group = "04_both_styles"
+            if group:
+                path = folder / group / (prompts[row["prompt"]] + ".png")
+                if path.is_file():
+                    with Image.open(path) as image:
+                        if image.size == (1024,1024): copied[cell["file"]] = path
+    if a3:
+        folder, meta = a3
+        for key, image in inputs.items():
+            case = next((item for item in meta["cases"] if item["id"] == key and item["prompt"] == REAL[key][1]), None)
+            if not case:
+                continue
+            source_input = folder / str(case.get("input_file", f"02_inputs/{key}.png")).replace(chr(92),"/")
+            if not source_input.is_file():
+                continue
+            with Image.open(source_input) as previous:
+                if previous.mode != image.mode or previous.size != image.size or previous.tobytes() != image.tobytes():
+                    continue
+            entry = next((item for item in meta.get("results",[]) if item["case"] == key and item["style"] == "digital_art"), None)
+            if not entry:
+                continue
+            latent = folder / str(entry.get("latent", "")).replace(chr(92),"/")
+            if latent.is_file(): latents[key] = latent
+            style = meta.get("styles",{}).get("digital_art",{})
+            if style.get("prompt") != ec.STYLE or style.get("scale") != 4.0 or style.get("start") != 1000:
+                continue
+            result = folder / str(entry["result"]).replace(chr(92),"/")
+            if result.is_file():
+                with Image.open(result) as previous:
+                    if previous.size != (image.width // 8 * 8, image.height // 8 * 8):
+                        continue
+            for _, row, cell in jobs:
+                if row["id"] == key and cell["method"] == "edit" and cell["weight"] == "official_art" and result.is_file():
+                    if recorded_path(root,meta["weights"]["digital_art"]) == weights["official_art"]:
+                        copied[cell["file"]] = result
+    return copied, inputs, latents
 
 
 def run(args, root, output, plan):
-    cache = resolve(root, args.cache_dir)
-    os.environ["HF_HUB_CACHE"] = os.environ["HUGGINGFACE_HUB_CACHE"] = str(cache)
-    sys.path.insert(0, str(root))
-    os.chdir(root)
-    import numpy as np
-    import torch
-    import diffusers
-    from diffusers import AutoencoderKL, StableDiffusionXLPipeline, DDIMScheduler
-    from modules import (StableDiffusionXLPipelineLoraGuidance,
-                         StableDiffusionXLImg2ImgPipelineLoraGuidance,
-                         ReNoiseGetPipes, ReNoiseRunConfig, ReNoiseinvert)
-
-    if not torch.cuda.is_available():
-        raise RuntimeError("CUDA unavailable. Start the server in GPU mode.")
-    weights = {key: resolve(root, getattr(args, key.lower() + "_weight")) for key in STYLES}
-    weights.update(official_art=resolve(root, args.official_art), official_painting=resolve(root, args.official_painting))
-    jobs = [(exp, row, cell) for exp, rows in plan.items() for row in rows for cell in row["cells"]]
-    needed_weights = {cell["weight"] for _, _, cell in jobs if cell["weight"]}
-    if "C2" in plan:
-        needed_weights.add("official_painting")
-    for key in needed_weights:
-        if not weights[key].is_file():
-            raise FileNotFoundError(f"Missing {key} style weight: {weights[key]}")
-    real_ids = sorted({row["id"] for _, row, cell in jobs if cell["method"] == "edit"})
-    for key in real_ids:
-        if not (root / REAL[key][0]).is_file():
-            raise FileNotFoundError(root / REAL[key][0])
-    kinds = (["A1"] if any(x in plan for x in ["C1", "C4", "C6"]) else [])
-    kinds += (["A2"] if "C2" in plan else []) + (["A3"] if real_ids else [])
-    sources = {kind: choose_source(root, kind, getattr(args, kind.lower() + "_dir"), args.resize_mode, weights) for kind in kinds}
-    output.mkdir(parents=True, exist_ok=False)
-    common = output / "00_shared"
-    for folder in ["inputs", "inversion_latents", "initial_noise"]:
-        (common / folder).mkdir(parents=True)
-    for _, _, cell in jobs:
-        (output / cell["file"]).parent.mkdir(parents=True, exist_ok=True)
-    meta = dict(status="running", model=MODEL, vae=VAE, seed=SEED, inversion_seed=INV_SEED,
-                size=[SIZE, SIZE], steps=STEPS, precision="float16", resize_mode=args.resize_mode,
-                styles={key: {**val, "weight": str(weights[key])} for key, val in STYLES.items()},
-                experiments=plan, sources={key: str(val[0]) if val else None for key, val in sources.items()},
-                source_settings={key: val[1] for key, val in sources.items() if val},
-                weights={key: str(value) for key, value in weights.items()},
-                settings=dict(text_cfg=5.0, style_guidance=4.0, adapter_scale=1.0,
-                              mixed_cfg=7.5, mixed_guidance=[4.5, 4.5], mixed_start=800,
-                              edit_cfg=5.0, edit_start=1000, negative_prompt="same as content prompt",
-                              strength=1.0, denoising_start=0.0, inversion_steps=50,
-                              renoise_steps=1, inversion_max_step=1, noise_correction=False),
-                generated=0, reused=0, copied_inputs=0,
-                noise="Saved CPU initial noise clones for text-to-image; same inversion latent clones for real-image edits.",
-                versions={name: importlib.metadata.version(name) for name in ["torch", "diffusers", "transformers", "peft", "Pillow"]})
-
-    def save():
-        (output / "run_config.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-
-    def seed(value):
-        random.seed(value)
-        np.random.seed(value)
-        torch.manual_seed(value)
-
-    def free():
-        gc.collect()
-        torch.cuda.empty_cache()
-
-    def copy_result(source, cell):
-        shutil.copy2(source, output / cell["file"])
-        cell["copied_from"] = str(source)
-        meta["reused"] += 1
-
-    # Copy compatible A1/A2 outputs. Verify prompts rather than relying on filenames alone.
-    for exp, row, cell in jobs:
-        kind = "A2" if exp == "C2" else "A1"
-        source = sources.get(kind)
-        if not source:
-            continue
-        folder, info = source
-        entries = [x for x in info["prompts"] if x["prompt"] == row["prompt"]]
-        if not entries:
-            continue
-        source_group = None
-        if exp == "C2" and cell["weight"] == "official_art":
-            source_group = "04_both_styles"
-        elif cell["method"] == "base":
-            source_group = "01_base_sdxl"
-        elif exp == "C1" and cell["method"] == "text":
-            source_group = "02_text_only_style"
-        elif exp == "C1" and cell["weight"] == "official_art":
-            source_group = "03_official_lora"
-        if source_group:
-            candidate = folder / source_group / (entries[0]["id"] + ".png")
-            if candidate.is_file():
-                copy_result(candidate, cell)
-
-    # Prepare the exact real-image inputs; reuse A3 latent only if pixels AND prompt match.
-    pending_inversions = []
-    a3_source = sources.get("A3")
-    for key in real_ids:
-        path, prompt = REAL[key]
-        with Image.open(root / path) as original:
-            img = ImageOps.exif_transpose(original).convert("RGB")
-            img = (img.resize((SIZE, SIZE), Image.Resampling.LANCZOS) if args.resize_mode == "resize"
-                   else ImageOps.fit(img, (SIZE, SIZE), Image.Resampling.LANCZOS))
-        img.save(common / "inputs" / (key + ".png"))
-        latent_file = common / "inversion_latents" / (key + ".pt")
-        matched = False
-        if a3_source:
-            folder, info = a3_source
-            entries = [x for x in info["cases"] if x["id"] == key and x["prompt"] == prompt]
-            prepared = folder / "02_inputs" / (key + ".png")
-            latent = folder / "03_inversion_latents" / (key + ".pt")
-            if entries and prepared.is_file() and latent.is_file():
-                with Image.open(prepared) as previous:
-                    matched = previous.convert("RGB").size == img.size and previous.convert("RGB").tobytes() == img.tobytes()
-                if matched:
-                    shutil.copy2(latent, latent_file)
-                    meta.setdefault("inversion_sources", {})[key] = str(latent)
-        if not matched:
-            pending_inversions.append(key)
-        for exp, row, cell in jobs:
-            if row["id"] != key:
-                continue
+    weights = {key: ec.resolve(root, getattr(args, key.lower() + "_weight")) for key in STYLES}
+    weights.update(official_art=ec.resolve(root,args.official_art),official_painting=ec.resolve(root,args.official_painting))
+    jobs = [(name,row,cell) for name,rows in plan.items() for row in rows for cell in row["cells"]]
+    sources = find_sources(args,root)
+    copied, inputs, latent_sources = prepare_reuse(root,sources,jobs,weights)
+    def weight_for(name,cell):
+        return cell["weight"] or ("official_art" if name == "C1" else EXPERIMENTS[name][0])
+    pending = [(name,row,cell) for name,row,cell in jobs if cell["method"] != "input" and cell["file"] not in copied]
+    needed = {weight_for(name,cell) for name,_,cell in pending}
+    if any(cell["method"] == "mixed" for _,_,cell in pending): needed.add("official_painting")
+    print(f"将复用 {len(copied)} 张结果，生成 {len(pending)} 张结果")
+    if args.dry_run:
+        print(json.dumps(dict(sources={key:str(value[0]) for key,value in sources.items()},
+                             reused=len(copied),generated=len(pending),latent_sources={key:str(value) for key,value in latent_sources.items()},
+                             missing_weights=[str(weights[key]) for key in sorted(needed) if not weights[key].is_file()]),ensure_ascii=False,indent=2))
+        return
+    for key in needed:
+        if not weights[key].is_file(): raise FileNotFoundError(weights[key])
+    ec.setup(root,args.cache_dir)
+    meta = dict(experiment="C",seed=1234123,inversion_seed=7865,steps=50,styles=STYLES,
+                weights={key:str(path) for key,path in weights.items()},experiments=plan,
+                generated=0,reused=0,inverted=0,inversion_reused=0,copied_inputs=0,
+                preprocessing=sources.get("A3",(None,{}))[1].get("preprocessing","pipeline_default"),
+                sources={key:str(value[0]) for key,value in sources.items()},inversion_sources={})
+    def action():
+        for key,image in inputs.items():
+            ec.save_image(image,output/"00_shared/inputs"/(key+".png"))
+        for _,row,cell in jobs:
+            target = output/cell["file"]
             if cell["method"] == "input":
-                shutil.copy2(common / "inputs" / (key + ".png"), output / cell["file"])
+                ec.input_copy(output/"00_shared/inputs"/(row["id"]+".png"),target)
                 meta["copied_inputs"] += 1
-            elif matched and cell["method"] == "edit" and cell["weight"] == "official_art":
-                candidate = a3_source[0] / "04_digital_art" / (key + ".png")
-                if candidate.is_file():
-                    copy_result(candidate, cell)
-    save()
-
-    if pending_inversions:
-        seed(INV_SEED)
-        inversion, unused = ReNoiseGetPipes("SDXL", "DDIM", device="cuda")
-        del unused
-        free()
-        config = ReNoiseRunConfig(model_type="SDXL", num_inference_steps=STEPS,
-                                 num_inversion_steps=STEPS, num_renoise_steps=1,
-                                 scheduler_type="DDIM", perform_noise_correction=False,
-                                 inversion_max_step=1, seed=INV_SEED)
-        for key in pending_inversions:
-            seed(INV_SEED)
-            print(f"Inverting {key}", flush=True)
-            with Image.open(common / "inputs" / (key + ".png")) as img:
-                result = ReNoiseinvert(img.convert("RGB"), REAL[key][1], config,
-                                       pipe_inversion=inversion, pipe_inference=None,
-                                       do_reconstruction=False, edit_cfg=5.0)
-            torch.save(result[1].detach().cpu().clone(), common / "inversion_latents" / (key + ".pt"))
-            del result
-            meta.setdefault("inversion_sources", {})[key] = "generated"
-            save()
-        del inversion
-        free()
-
-    options = dict(cache_dir=str(cache), torch_dtype=torch.float16)
-
-    def load_pipe(cls):
-        vae = AutoencoderKL.from_pretrained(VAE, **options)
-        return cls.from_pretrained(MODEL, vae=vae, **options).to("cuda")
-
-    def scheduler_for(pipe, kind):
-        source = sources.get(kind)
-        if source:
-            info = source[1]
-            if kind == "A3":
-                cfg = info.get("editing_scheduler_configs", {}).get("digital_art", dict(pipe.scheduler.config))
-                pipe.scheduler = DDIMScheduler.from_config(cfg)
+            elif cell["file"] in copied:
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(copied[cell["file"]],target)
+                cell["copied_from"] = str(copied[cell["file"]])
+                meta["reused"] += 1
+        for key in sorted(needed):
+            subset = [(name,row,cell) for name,row,cell in pending
+                      if cell["method"] in ["style","base","text"] and weight_for(name,cell) == key]
+            if not subset: continue
+            pipe = ec.load_text(args.cache_dir,[(weights[key],"style_weights")])
+            check_scheduler(pipe,sources.get("A1"))
+            for _,row,cell in sorted(subset,key=lambda job:{"style":0,"base":1,"text":2}[job[2]["method"]]):
+                style = STYLES[key]["text"] if key in STYLES else ec.STYLE
+                ec.save_image(ec.single(pipe,row["prompt"],style=style,mode=cell["method"]),output/cell["file"])
+                meta["generated"] += 1
+            del pipe
+            ec.release()
+        for key in ["official_art","B1"]:
+            subset = [(row,cell) for _,row,cell in pending if cell["method"] == "mixed" and cell["weight"] == key]
+            if not subset: continue
+            pipe = ec.load_text(args.cache_dir,[(weights[key],ec.ART_NAME),(weights["official_painting"],ec.PAINT_NAME)])
+            check_scheduler(pipe,sources.get("A2"))
+            for row,cell in subset:
+                ec.save_image(ec.mixed(pipe,row["prompt"]),output/cell["file"])
+                meta["generated"] += 1
+            del pipe
+            ec.release()
+        for row_id in sorted({row["id"] for _,row,cell in pending if cell["method"] == "edit"}):
+            prompt = REAL[row_id][1]
+            if row_id in latent_sources:
+                import torch
+                latent = torch.load(latent_sources[row_id],map_location="cpu",weights_only=True).to("cuda")
+                expected = (1, 4, inputs[row_id].height // 8, inputs[row_id].width // 8)
+                if tuple(latent.shape) != expected or latent.dtype != torch.float16:
+                    raise ValueError(f"A3 反演潜变量尺寸或精度不匹配：{row_id}")
+                meta["inversion_reused"] += 1
+                meta["inversion_sources"][row_id] = str(latent_sources[row_id])
             else:
-                cls = getattr(diffusers, info["scheduler_class"])
-                pipe.scheduler = cls.from_config(info["scheduler_config"])
-        elif kind == "A3":
-            pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config)
-        meta.setdefault("schedulers", {})[kind] = dict(name=type(pipe.scheduler).__name__, config=dict(pipe.scheduler.config))
-
-    noise_cache = {}
-
-    def noise(kind, pipe):
-        if kind not in noise_cache:
-            source = sources.get(kind)
-            shape = (1, pipe.unet.config.in_channels, SIZE // pipe.vae_scale_factor, SIZE // pipe.vae_scale_factor)
-            value = (torch.load(source[0] / "initial_latents.pt", map_location="cpu", weights_only=True) if source
-                     else torch.randn(shape, generator=torch.Generator("cpu").manual_seed(SEED), dtype=torch.float16))
-            if tuple(value.shape) != shape or value.dtype != torch.float16:
-                raise ValueError(f"Incompatible {kind} saved noise: {value.shape}, {value.dtype}")
-            noise_cache[kind] = value
-            torch.save(value, common / "initial_noise" / (kind + ".pt"))
-        return noise_cache[kind].clone().to("cuda")
-
-    def missing(methods):
-        return [(exp, row, cell) for exp, row, cell in jobs
-                if cell["method"] in methods and not (output / cell["file"]).is_file()]
-
-    # Base and text-only controls use the native SDXL pipeline, with no LoRA loaded.
-    baseline_cache = {}
-    for exp, row, cell in jobs:
-        if cell["method"] == "base" and (output / cell["file"]).is_file():
-            baseline_cache[row["prompt"]] = output / cell["file"]
-    controls = missing({"base", "text"})
-    if controls:
-        pipe = load_pipe(StableDiffusionXLPipeline)
-        scheduler_for(pipe, "A1")
-        for exp, row, cell in controls:
-            if cell["method"] == "base" and row["prompt"] in baseline_cache:
-                copy_result(baseline_cache[row["prompt"]], cell)
-                continue
-            seed(SEED)
-            text = row["prompt"] + (" in digital art style" if cell["method"] == "text" else "")
-            print(f"Generating {exp}/{row['id']}/{cell['method']}", flush=True)
-            with torch.inference_mode():
-                img = pipe(prompt=text, height=SIZE, width=SIZE, num_inference_steps=STEPS,
-                           guidance_scale=5.0, latents=noise("A1", pipe)).images[0]
-            img.save(output / cell["file"])
-            if cell["method"] == "base":
-                baseline_cache[row["prompt"]] = output / cell["file"]
-            meta["generated"] += 1
-            save()
-        del pipe
-        free()
-
-    # Fresh pipelines per weight avoid leaving another style adapter active.
-    for weight in ["official_art", "B1", "B2", "B3"]:
-        subset = [job for job in missing({"style"}) if job[2]["weight"] == weight]
-        if not subset:
-            continue
-        pipe = load_pipe(StableDiffusionXLPipelineLoraGuidance)
-        scheduler_for(pipe, "A1")
-        pipe.load_lora_weights(str(weights[weight]), adapter_name="style_weights")
-        for exp, row, cell in subset:
-            pipe.set_adapters(["style_weights"], 1.0)
-            seed(SEED)
-            text = STYLES[weight]["text"] if weight in STYLES else STYLES["B1"]["text"]
-            print(f"Generating {exp}/{row['id']}/{weight}", flush=True)
-            with torch.inference_mode():
-                img = pipe(prompt=row["prompt"], lora_prompt_add_on=text, height=SIZE, width=SIZE,
-                           num_inference_steps=STEPS, guidance_scale=5.0, lora_guidance_scale=4.0,
-                           lora_name="style_weights", latents=noise("A1", pipe)).images[0]
-            img.save(output / cell["file"])
-            meta["generated"] += 1
-            save()
-        del pipe
-        free()
-
-    for weight in ["official_art", "B1"]:
-        subset = [job for job in missing({"mixed"}) if job[2]["weight"] == weight]
-        if not subset:
-            continue
-        pipe = load_pipe(StableDiffusionXLPipelineLoraGuidance)
-        scheduler_for(pipe, "A2")
-        names = ["style_weights_digital_art", "style_weights_painting"]
-        pipe.load_lora_weights(str(weights[weight]), adapter_name=names[0])
-        pipe.load_lora_weights(str(weights["official_painting"]), adapter_name=names[1])
-        for exp, row, cell in subset:
-            pipe.set_adapters(names, [0.0, 0.0])
-            seed(SEED)
-            print(f"Generating {exp}/{row['id']}/{weight} mixed", flush=True)
-            with torch.inference_mode():
-                img = pipe(prompt=row["prompt"], lora_prompt_add_on=["in digital art style", "in painting style"],
-                           height=SIZE, width=SIZE, num_inference_steps=STEPS, guidance_scale=7.5,
-                           lora_guidance_scale=[4.5, 4.5], start_LoRA_step=800,
-                           lora_name=names, latents=noise("A2", pipe)).images[0]
-            img.save(output / cell["file"])
-            meta["generated"] += 1
-            save()
-        del pipe
-        free()
-
-    for weight in ["official_art", "B1", "B2", "B3"]:
-        subset = [job for job in missing({"edit"}) if job[2]["weight"] == weight]
-        if not subset:
-            continue
-        pipe = load_pipe(StableDiffusionXLImg2ImgPipelineLoraGuidance)
-        scheduler_for(pipe, "A3")
-        pipe.load_lora_weights(str(weights[weight]), adapter_name="style_weights")
-        for exp, row, cell in subset:
-            pipe.set_adapters(["style_weights"], 1.0)
-            seed(INV_SEED)
-            latent = torch.load(common / "inversion_latents" / (row["id"] + ".pt"), map_location="cpu", weights_only=True)
-            text = STYLES[weight]["text"] if weight in STYLES else STYLES["B1"]["text"]
-            print(f"Editing {exp}/{row['id']}/{weight}", flush=True)
-            with torch.inference_mode():
-                img = pipe(prompt=row["prompt"], negative_prompt=row["prompt"], lora_prompt_add_on=text,
-                           num_inference_steps=STEPS, strength=1.0, denoising_start=0.0,
-                           guidance_scale=5.0, lora_guidance_scale=4.0, start_LoRA_step=1000,
-                           lora_name="style_weights", image=latent.clone().to(device="cuda", dtype=torch.float16)).images[0]
-            img.save(output / cell["file"])
+                latent = ec.invert(output/"00_shared/inputs"/(row_id+".png"),prompt)
+                meta["inverted"] += 1
+                meta["inversion_sources"][row_id] = "generated"
+            import torch
+            latent_file = output/"00_shared/inversion_latents"/(row_id+".pt")
+            latent_file.parent.mkdir(parents=True,exist_ok=True)
+            torch.save(latent.detach().cpu(),latent_file)
+            for _,row,cell in pending:
+                if row["id"] != row_id or cell["method"] != "edit": continue
+                key = cell["weight"]
+                pipe = ec.load_real(args.cache_dir,weights[key])
+                style = STYLES[key]["text"] if key in STYLES else ec.STYLE
+                ec.save_image(ec.edit(pipe,latent.clone(),prompt,style=style),output/cell["file"])
+                meta["generated"] += 1
+                del pipe
+                ec.release()
             del latent
-            meta["generated"] += 1
-            save()
-        del pipe
-        free()
-    if missing({"base", "text", "style", "mixed", "edit", "input"}):
-        raise RuntimeError("Some planned outputs are missing; see run_config.json")
-    meta["status"] = "complete"
-    save()
-    print(f"Generated {meta['generated']} | reused/copied results {meta['reused']} | inputs {meta['copied_inputs']}")
+            ec.release()
+    ec.run(output,meta,action)
+
+
+def check_scheduler(pipe, source):
+    if not source: return
+    meta = source[1]
+    def public(config):
+        return {key:value for key,value in config.items() if not key.startswith("_")}
+    if type(pipe.scheduler).__name__ != meta["scheduler_class"] or public(dict(pipe.scheduler.config)) != public(meta["scheduler_config"]):
+        raise ValueError("当前管线调度器配置与复用来源不同，请使用相同环境和模型")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project-root", default=str(Path(__file__).resolve().parent))
-    parser.add_argument("--output-dir")
+    parser = ec.parser(__doc__)
     parser.add_argument("--experiments", nargs="+", choices=list(EXPERIMENTS), default=list(EXPERIMENTS))
-    parser.add_argument("--cache-dir", default=os.environ.get("HF_HUB_CACHE", "/root/autodl-tmp/model-cache/huggingface/hub"))
-    for key, style in STYLES.items():
+    for key,style in STYLES.items():
         parser.add_argument("--" + key.lower() + "-weight", default=style["weight"])
     parser.add_argument("--official-art", default="example_loras/lora-dog-digital-art-style.safetensors")
     parser.add_argument("--official-painting", default="example_loras/lora-man-painting-style.safetensors")
-    for kind in ["a1", "a2", "a3"]:
-        parser.add_argument("--" + kind + "-dir", help="Completed A run folder; auto-discover if omitted")
-    parser.add_argument("--resize-mode", choices=["resize", "center-crop"], default="resize")
-    parser.add_argument("--tile-size", type=int, default=512)
-    parser.add_argument("--layout-only", action="store_true")
-    parser.add_argument("--dry-run", action="store_true", help="Print plan without loading models or writing files")
+    for kind in ["a1","a2","a3"]:
+        parser.add_argument("--"+kind+"-dir",help="指定已完成的 A 实验目录，默认自动匹配")
     args = parser.parse_args()
-    if args.tile_size < 384:
-        parser.error("--tile-size must be at least 384")
-    if args.layout_only and not args.output_dir:
-        parser.error("--layout-only requires --output-dir")
-    root = Path(args.project_root).expanduser().resolve()
+    root,output = ec.locations(args,"C")
     plan = make_plan(list(dict.fromkeys(args.experiments)))
-    if args.dry_run:
-        print(json.dumps(dict(styles=STYLES, experiments=plan), ensure_ascii=False, indent=2))
-        return
-    output = resolve(root, args.output_dir) if args.output_dir else root / "test_outputs" / "C" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     if not args.layout_only:
-        if not (root / "modules").is_dir():
-            parser.error("Run inside PairCustomization, or pass --project-root")
-        run(args, root, output, plan)
-    build_layout(output, args.tile_size)
-    print(f"Finished: {output}")
+        run(args,root,output,plan)
+    if args.dry_run:
+        return
+    build_layout(output,args.display_height)
+    print(f"C：{output}")
 
 
 if __name__ == "__main__":
