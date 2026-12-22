@@ -1,0 +1,356 @@
+{
+  "model_type": "ensemble",
+  "normalize_embeds": true,
+  "use_patch_model": false,
+  "device": "cuda",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "preprocess": "<function dreamsim.<locals>.preprocess at 0x7f42eb8213a0>",
+  "cached_weights": [
+    {
+      "path": "checkpoints/dino_vitbase16_pretrain.pth",
+      "sha256": "bf34ad0f424b9029b593e8dc3ed553bf26e88bcba0d32bf3e62a6209cb64c85e"
+    },
+    {
+      "path": "clip_vitb16_pretrain.pth.tar",
+      "sha256": "21bb58dddc9747d635638eaef19a50404fa71ef62b837c4181c92568a5d78779"
+    },
+    {
+      "path": "dino_vitb16_pretrain.pth",
+      "sha256": "491ec6200b350dd7d532cea1b040846cbc1b4ae038299331168fdd3e0361e262"
+    },
+    {
+      "path": "ensemble_lora/adapter_model.safetensors",
+      "sha256": "a33ba2cbfc52a96f1fa220d7d036fd17e00d5fc9b467be2f97a5482e8a2b09c1"
+    },
+    {
+      "path": "open_clip_vitb16_pretrain.pth.tar",
+      "sha256": "963c665c8ba6edd6ef7a7549f3f72fe20586494223300030f5b2efbe36f04319"
+    }
+  ],
+  "pairs": [
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-0",
+      "style_strength": 0.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "04_E0_strength0_start1000/E1_cat.png",
+      "content_distance": 0.08175069093704224,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "9739658019bac7616386a14a80b64ecc2a75d5454298c2ca0acc0bc242b172f8"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-a",
+      "style_strength": 2.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "05_Ea_strength2_start1000/E1_cat.png",
+      "content_distance": 0.49359238147735596,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "ffabc2b12270f119b08266905dc5012e8ac16a38331b70f3519af06498fd4815"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-b",
+      "style_strength": 4.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "06_Eb_strength4_start1000/E1_cat.png",
+      "content_distance": 0.46998703479766846,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "f60f6016e009640ffc4b75e2ffd178a1434d4a59cb01075401051b54cfabebce"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-c",
+      "style_strength": 6.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "07_Ec_strength6_start1000/E1_cat.png",
+      "content_distance": 0.5434237718582153,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "e6a449d3b5ce96a820491aace1b67213b6f225de5e69c8abe6a76273d1913251"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-d",
+      "style_strength": 4.0,
+      "start_timestep": 800,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "08_Ed_strength4_start800/E1_cat.png",
+      "content_distance": 0.13440805673599243,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "2a6463b0faa12691840a8210a1f06f6221756610fe82431a55ccc20ca56550e8"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-e",
+      "style_strength": 4.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "09_Ee_strength4_start600/E1_cat.png",
+      "content_distance": 0.09114289283752441,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "b2adc6d180bf920243de393364017d74746c1dccb8dab5967633d0c510bc9078"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-f",
+      "style_strength": 6.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "10_Ef_strength6_start600/E1_cat.png",
+      "content_distance": 0.11449790000915527,
+      "reference_sha256": "5388265e7cc996137b70d692a2870c90cdf55a73bfe6cf195f924b67a221ec6c",
+      "result_sha256": "e3372c1d4f3af05c0217062f96e97a2c0b37fb2bc40a55af8a8c175649fa0525"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-0",
+      "style_strength": 0.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "04_E0_strength0_start1000/E2_dog.png",
+      "content_distance": 0.0185089111328125,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "b21248e34d61236faefd56fb10e339fa22f85b521ec9936f50013c66ca13cf94"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-a",
+      "style_strength": 2.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "05_Ea_strength2_start1000/E2_dog.png",
+      "content_distance": 0.3030901551246643,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "35550bfbdcad5985f13bdd01c08dc53ab94daa7de64dd5daa19e6e5cc7fe7eb7"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-b",
+      "style_strength": 4.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "06_Eb_strength4_start1000/E2_dog.png",
+      "content_distance": 0.3197380304336548,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "4cc11a5f084f62a3aa23cefb06d02837dea927f481f83b346403cba1562b4cbe"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-c",
+      "style_strength": 6.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "07_Ec_strength6_start1000/E2_dog.png",
+      "content_distance": 0.34201812744140625,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "3780ffe21b79cf05a645ccc527a409a66c4a068f09c42f04e8e8db3cb30b9113"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-d",
+      "style_strength": 4.0,
+      "start_timestep": 800,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "08_Ed_strength4_start800/E2_dog.png",
+      "content_distance": 0.28365451097488403,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "095c382d968f4287acf62f9487a2e6d7a706c0a58e59b5363a8f97e59a9a4e39"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-e",
+      "style_strength": 4.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "09_Ee_strength4_start600/E2_dog.png",
+      "content_distance": 0.12512773275375366,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "eab78b648c5220c84d0f0feed4a78f66d086b76f1f92427cf578171debd552d1"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-f",
+      "style_strength": 6.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "10_Ef_strength6_start600/E2_dog.png",
+      "content_distance": 0.17112576961517334,
+      "reference_sha256": "cf0c6908e437fbd24e8c0a37f8f32f93d921e2220e161ba04a5c7a6a4dd8c3e0",
+      "result_sha256": "ca039afddcca56800c9032c1e5df8e3179189404eb4115c8e1f7a123e3a1a91f"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-0",
+      "style_strength": 0.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "04_E0_strength0_start1000/E3_scenery.png",
+      "content_distance": 0.009482264518737793,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "e5d379b18efca168fd43e7b50d15aa77308ad1d27b4cbac7473498f0cfa0e734"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-a",
+      "style_strength": 2.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "05_Ea_strength2_start1000/E3_scenery.png",
+      "content_distance": 0.08322209119796753,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "e75ab5ce07a3f82739f06428e64b6c61a53afdd67bcbc0b6e022fcc71fb4bd52"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-b",
+      "style_strength": 4.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "06_Eb_strength4_start1000/E3_scenery.png",
+      "content_distance": 0.1584618091583252,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "545f6836439765d32ec7ecb5310f7ae2709fdb8e61ce317c15fea8ea2ffab090"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-c",
+      "style_strength": 6.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "07_Ec_strength6_start1000/E3_scenery.png",
+      "content_distance": 0.31550681591033936,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "ba2e16ad4b63d5ee40807a9795fbc52ee665d6ee3a92dec85f8fe97e906af101"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-d",
+      "style_strength": 4.0,
+      "start_timestep": 800,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "08_Ed_strength4_start800/E3_scenery.png",
+      "content_distance": 0.10711276531219482,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "096dcd7b0ecf01c550377103f64f051329ba7bb310177291c93f55f33101ee6a"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-e",
+      "style_strength": 4.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "09_Ee_strength4_start600/E3_scenery.png",
+      "content_distance": 0.03590703010559082,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "27ad907b33846462077f1ed48ff02f57e74263eea08ae93dd299603e9260768b"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-f",
+      "style_strength": 6.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "10_Ef_strength6_start600/E3_scenery.png",
+      "content_distance": 0.05354052782058716,
+      "reference_sha256": "90ae9ca09023c4a5f27d164c090ed61574ad80e0d9dcf55b0e2660a57140aafd",
+      "result_sha256": "8265c25ef4a1d7805b492afc05b37a933af629815e40a55faf83900a7ad9e8ba"
+    }
+  ],
+  "summary": [
+    {
+      "setting": "E-0",
+      "E1_cat": 0.08175069093704224,
+      "E2_dog": 0.0185089111328125,
+      "E3_scenery": 0.009482264518737793
+    },
+    {
+      "setting": "E-a",
+      "E1_cat": 0.49359238147735596,
+      "E2_dog": 0.3030901551246643,
+      "E3_scenery": 0.08322209119796753
+    },
+    {
+      "setting": "E-b",
+      "E1_cat": 0.46998703479766846,
+      "E2_dog": 0.3197380304336548,
+      "E3_scenery": 0.1584618091583252
+    },
+    {
+      "setting": "E-c",
+      "E1_cat": 0.5434237718582153,
+      "E2_dog": 0.34201812744140625,
+      "E3_scenery": 0.31550681591033936
+    },
+    {
+      "setting": "E-d",
+      "E1_cat": 0.13440805673599243,
+      "E2_dog": 0.28365451097488403,
+      "E3_scenery": 0.10711276531219482
+    },
+    {
+      "setting": "E-e",
+      "E1_cat": 0.09114289283752441,
+      "E2_dog": 0.12512773275375366,
+      "E3_scenery": 0.03590703010559082
+    },
+    {
+      "setting": "E-f",
+      "E1_cat": 0.11449790000915527,
+      "E2_dog": 0.17112576961517334,
+      "E3_scenery": 0.05354052782058716
+    }
+  ]
+}

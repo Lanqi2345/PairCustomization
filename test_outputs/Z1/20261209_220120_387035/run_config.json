@@ -1,0 +1,39 @@
+{
+  "experiment": "Z1",
+  "seed": 1234123,
+  "steps": 50,
+  "cfg": 7.5,
+  "prompts": [
+    {
+      "id": "Z1-1_school",
+      "prompt": "A photo of a school"
+    },
+    {
+      "id": "Z1-2_classroom",
+      "prompt": "A photo of an empty school classroom with rows of desks, windows on both sides, viewed from the back of the room"
+    },
+    {
+      "id": "Z1-3_building",
+      "prompt": "A photo of a school building viewed from the front, with a central entrance and a lawn"
+    }
+  ],
+  "single_style_guidance": 5.5,
+  "mixed_style_guidance": [
+    4.5,
+    4.5
+  ],
+  "status": "complete",
+  "protocol": "official_calls_fp16",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "precision": "float16",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "not installed"
+  },
+  "metric_pairs": []
+}

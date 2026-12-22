@@ -1,0 +1,563 @@
+{
+  "status": "complete",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "seed": 7865,
+  "steps": 50,
+  "cfg": 5.0,
+  "scheduler": "DDIM",
+  "edit_precision": "float16",
+  "preprocessing": "keep_aspect_long_edge",
+  "input_long_edge": 1024,
+  "input_size_multiple": 8,
+  "styles": {
+    "digital_art": {
+      "prompt": "in digital art style",
+      "scale": 4.0,
+      "start": 1000,
+      "folder": "04_digital_art"
+    },
+    "painting": {
+      "prompt": "in painting style",
+      "scale": 6.0,
+      "start": 600,
+      "folder": "05_painting"
+    }
+  },
+  "cases": [
+    {
+      "id": "A3-1_official_man",
+      "source": "official",
+      "path": "data/man_painting_style/real/image.png",
+      "prompt": "A professional headshot of a man",
+      "styles": [
+        "digital_art"
+      ],
+      "absolute_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/man_painting_style/real/image.png",
+      "original_size": [
+        1024,
+        1024
+      ],
+      "input_size": [
+        1024,
+        1024
+      ],
+      "input_file": "02_inputs/A3-1_official_man.png",
+      "absolute_input": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/02_inputs/A3-1_official_man.png"
+    },
+    {
+      "id": "A3-2_official_dog",
+      "source": "official",
+      "path": "data/dog_digital_art_style/real/dog.png",
+      "prompt": "A photo of a dog outside",
+      "styles": [
+        "painting"
+      ],
+      "absolute_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/dog_digital_art_style/real/dog.png",
+      "original_size": [
+        512,
+        512
+      ],
+      "input_size": [
+        1024,
+        1024
+      ],
+      "input_file": "02_inputs/A3-2_official_dog.png",
+      "absolute_input": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/02_inputs/A3-2_official_dog.png"
+    },
+    {
+      "id": "A3-3_dog",
+      "source": "custom",
+      "path": "data/realimage/dog.jpg",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "styles": [
+        "digital_art",
+        "painting"
+      ],
+      "absolute_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/realimage/dog.jpg",
+      "original_size": [
+        1260,
+        1253
+      ],
+      "input_size": [
+        1024,
+        1016
+      ],
+      "input_file": "02_inputs/A3-3_dog.png",
+      "absolute_input": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/02_inputs/A3-3_dog.png"
+    },
+    {
+      "id": "A3-4_cat",
+      "source": "custom",
+      "path": "data/realimage/cat.jpg",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "styles": [
+        "digital_art",
+        "painting"
+      ],
+      "absolute_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/realimage/cat.jpg",
+      "original_size": [
+        1219,
+        1789
+      ],
+      "input_size": [
+        696,
+        1024
+      ],
+      "input_file": "02_inputs/A3-4_cat.png",
+      "absolute_input": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/02_inputs/A3-4_cat.png"
+    },
+    {
+      "id": "A3-5_scenery",
+      "source": "custom",
+      "path": "data/realimage/scenery.jpg",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "styles": [
+        "digital_art",
+        "painting"
+      ],
+      "absolute_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/realimage/scenery.jpg",
+      "original_size": [
+        1280,
+        1651
+      ],
+      "input_size": [
+        792,
+        1024
+      ],
+      "input_file": "02_inputs/A3-5_scenery.png",
+      "absolute_input": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/02_inputs/A3-5_scenery.png"
+    },
+    {
+      "id": "A3-6_man",
+      "source": "custom",
+      "path": "data/realimage/man.jpg",
+      "prompt": "A portrait photo of a man wearing dark clothing against a gray background",
+      "styles": [
+        "digital_art",
+        "painting"
+      ],
+      "absolute_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/realimage/man.jpg",
+      "original_size": [
+        897,
+        1304
+      ],
+      "input_size": [
+        704,
+        1024
+      ],
+      "input_file": "02_inputs/A3-6_man.png",
+      "absolute_input": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/02_inputs/A3-6_man.png"
+    }
+  ],
+  "weights": {
+    "digital_art": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style.safetensors",
+    "painting": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-man-painting-style.safetensors"
+  },
+  "renoise": {
+    "num_renoise_steps": 1,
+    "inversion_max_step": 1,
+    "perform_noise_correction": false
+  },
+  "generated": 10,
+  "inverted": 10,
+  "results": [
+    {
+      "case": "A3-1_official_man",
+      "style": "digital_art",
+      "result": "04_digital_art/A3-1_official_man.png",
+      "result_size": [
+        1024,
+        1024
+      ],
+      "latent": "03_inversion_latents/04_digital_art/A3-1_official_man.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-2_official_dog",
+      "style": "painting",
+      "result": "05_painting/A3-2_official_dog.png",
+      "result_size": [
+        1024,
+        1024
+      ],
+      "latent": "03_inversion_latents/05_painting/A3-2_official_dog.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-3_dog",
+      "style": "digital_art",
+      "result": "04_digital_art/A3-3_dog.png",
+      "result_size": [
+        1024,
+        1016
+      ],
+      "latent": "03_inversion_latents/04_digital_art/A3-3_dog.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-3_dog",
+      "style": "painting",
+      "result": "05_painting/A3-3_dog.png",
+      "result_size": [
+        1024,
+        1016
+      ],
+      "latent": "03_inversion_latents/05_painting/A3-3_dog.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-4_cat",
+      "style": "digital_art",
+      "result": "04_digital_art/A3-4_cat.png",
+      "result_size": [
+        696,
+        1024
+      ],
+      "latent": "03_inversion_latents/04_digital_art/A3-4_cat.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-4_cat",
+      "style": "painting",
+      "result": "05_painting/A3-4_cat.png",
+      "result_size": [
+        696,
+        1024
+      ],
+      "latent": "03_inversion_latents/05_painting/A3-4_cat.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-5_scenery",
+      "style": "digital_art",
+      "result": "04_digital_art/A3-5_scenery.png",
+      "result_size": [
+        792,
+        1024
+      ],
+      "latent": "03_inversion_latents/04_digital_art/A3-5_scenery.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-5_scenery",
+      "style": "painting",
+      "result": "05_painting/A3-5_scenery.png",
+      "result_size": [
+        792,
+        1024
+      ],
+      "latent": "03_inversion_latents/05_painting/A3-5_scenery.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-6_man",
+      "style": "digital_art",
+      "result": "04_digital_art/A3-6_man.png",
+      "result_size": [
+        704,
+        1024
+      ],
+      "latent": "03_inversion_latents/04_digital_art/A3-6_man.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    },
+    {
+      "case": "A3-6_man",
+      "style": "painting",
+      "result": "05_painting/A3-6_man.png",
+      "result_size": [
+        704,
+        1024
+      ],
+      "latent": "03_inversion_latents/05_painting/A3-6_man.pt",
+      "editing_scheduler_class": "DDIMScheduler",
+      "editing_scheduler_config": {
+        "num_train_timesteps": 1000,
+        "beta_start": 0.00085,
+        "beta_end": 0.012,
+        "beta_schedule": "scaled_linear",
+        "trained_betas": null,
+        "clip_sample": false,
+        "set_alpha_to_one": false,
+        "steps_offset": 1,
+        "prediction_type": "epsilon",
+        "thresholding": false,
+        "dynamic_thresholding_ratio": 0.995,
+        "clip_sample_range": 1.0,
+        "sample_max_value": 1.0,
+        "timestep_spacing": "leading",
+        "rescale_betas_zero_snr": false,
+        "_use_default_values": [
+          "clip_sample_range",
+          "thresholding",
+          "dynamic_thresholding_ratio",
+          "rescale_betas_zero_snr"
+        ],
+        "interpolation_type": "linear",
+        "use_karras_sigmas": false,
+        "_class_name": "DDIMScheduler",
+        "_diffusers_version": "0.19.0.dev0",
+        "skip_prk_steps": true
+      }
+    }
+  ],
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0"
+  }
+}

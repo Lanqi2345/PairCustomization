@@ -1,0 +1,114 @@
+{
+  "experiment": "D2",
+  "seed": 1234123,
+  "steps": 50,
+  "cfg": 5.0,
+  "weight": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors",
+  "prompts": [
+    {
+      "id": "D2-1_dog",
+      "prompt": "A photo of a dog"
+    },
+    {
+      "id": "D2-2_horse",
+      "prompt": "A photo of a horse"
+    }
+  ],
+  "status": "complete",
+  "protocol": "official_calls_fp16",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "precision": "float16",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "not installed"
+  },
+  "metric_pairs": [
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "02_ordinary_lora_0p5",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "02_ordinary_lora_0p5/D2-1_dog.png"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "03_ordinary_lora_1p0",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "03_ordinary_lora_1p0/D2-1_dog.png"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "04_style_guidance_2",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "04_style_guidance_2/D2-1_dog.png"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "05_style_guidance_4",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "05_style_guidance_4/D2-1_dog.png"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "06_style_guidance_6",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "06_style_guidance_6/D2-1_dog.png"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "02_ordinary_lora_0p5",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "02_ordinary_lora_0p5/D2-2_horse.png"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "03_ordinary_lora_1p0",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "03_ordinary_lora_1p0/D2-2_horse.png"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "04_style_guidance_2",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "04_style_guidance_2/D2-2_horse.png"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "05_style_guidance_4",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "05_style_guidance_4/D2-2_horse.png"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "06_style_guidance_6",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "06_style_guidance_6/D2-2_horse.png"
+    }
+  ],
+  "dreamsim_status": "complete",
+  "dreamsim_error": ""
+}

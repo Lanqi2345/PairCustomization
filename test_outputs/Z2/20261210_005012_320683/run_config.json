@@ -1,0 +1,249 @@
+{
+  "experiment": "Z2",
+  "seed": 1234123,
+  "steps": 50,
+  "cfg": 5.0,
+  "precheck": false,
+  "weights": {
+    "ours": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors",
+    "sliders": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_sliders/sliders.safetensors",
+    "db": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_db_lora/pytorch_lora_weights.safetensors"
+  },
+  "training": {
+    "sliders": {
+      "method": "sliders",
+      "status": "complete",
+      "created_at": "2026-12-10T00:35:41.433230",
+      "model": "stabilityai/stable-diffusion-xl-base-1.0",
+      "vae": "madebyollin/sdxl-vae-fp16-fix",
+      "training_seed": 0,
+      "steps": 500,
+      "rank": 64,
+      "learning_rate": 1e-05,
+      "resolution": 512,
+      "source": "/root/autodl-tmp/paircustomization-work/PairCustomization/external/sliders/trainscripts/imagesliders/train_lora-scale-xl.py",
+      "input_content": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/dog_digital_art_style/real/dog.png",
+      "input_styled": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/dog_digital_art_style/styled/dog.png",
+      "input_hashes": {
+        "content": "5b8c9add770471aaa453c3cbdd551ce78190ea96836b18d3f39d7e0e686379db",
+        "styled": "f77d3ff762c1da5c6cb2936e7b20dc8a100bca048d45e1f5347a3617e51881ee"
+      },
+      "configuration": {
+        "prompts_file": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_sliders/prompts.yaml",
+        "pretrained_model": {
+          "name_or_path": "stabilityai/stable-diffusion-xl-base-1.0",
+          "v2": false,
+          "v_pred": false
+        },
+        "network": {
+          "type": "lierla",
+          "rank": 64,
+          "alpha": 64.0,
+          "training_method": "noxattn"
+        },
+        "train": {
+          "precision": "bfloat16",
+          "noise_scheduler": "ddim",
+          "iterations": 500,
+          "lr": 1e-05,
+          "optimizer": "AdamW",
+          "optimizer_args": "",
+          "lr_scheduler": "constant",
+          "max_denoising_steps": 50
+        },
+        "save": {
+          "name": "digital_art",
+          "path": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_sliders/official_output",
+          "per_steps": 500,
+          "precision": "bfloat16"
+        },
+        "logging": {
+          "use_wandb": false,
+          "verbose": false
+        },
+        "other": {
+          "use_xformers": false
+        }
+      },
+      "source_exists": true,
+      "gradient_checkpointing": false,
+      "note": "Local reproduction baseline, not the paper authors' released checkpoint or exact baseline configuration.",
+      "original_sizes": {
+        "content": [
+          512,
+          512
+        ],
+        "styled": [
+          512,
+          512
+        ]
+      },
+      "source_sha256": "1b9eca8c866f6dbae3db35415877ec1a0f2a7f1e1ebcbd49feaf7b3d261c88e7",
+      "versions": {
+        "torch": "2.15.0",
+        "diffusers": "0.44.0.dev0",
+        "transformers": "5.24.0",
+        "peft": "0.22.0",
+        "accelerate": "1.16.0",
+        "pydantic": "2.14.4",
+        "Pillow": "13.0.0"
+      },
+      "compatibility": "Process-local randn_tensor import alias; no source files changed.",
+      "sliders_rank": 64,
+      "sliders_alpha": 64.0,
+      "sliders_training_method": "noxattn",
+      "sliders_inference_prompt": "content only; positive slider adds the learned image edit",
+      "precision": "bfloat16",
+      "vae_override": "madebyollin/sdxl-vae-fp16-fix",
+      "slider_lora_source": "/root/autodl-tmp/paircustomization-work/PairCustomization/external/sliders/trainscripts/imagesliders/lora.py",
+      "slider_lora_sha256": "c59cef3501fa84c0b62699dcd8223174cc158f5d5322623677f0e4214e9a56a5",
+      "sliders_commit": "710c995c34652371444ce041c4890e821d0a7a91",
+      "weight": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_sliders/sliders.safetensors",
+      "weight_sha256": "3a97e1a99c6e1b3fd5b6aeeef753122ef869cd50e87c3c3191ef31455909cab3",
+      "original_source_unchanged": true
+    },
+    "db": {
+      "method": "db",
+      "status": "complete",
+      "created_at": "2026-12-10T00:28:06.327415",
+      "model": "stabilityai/stable-diffusion-xl-base-1.0",
+      "vae": "madebyollin/sdxl-vae-fp16-fix",
+      "training_seed": 0,
+      "steps": 500,
+      "rank": 64,
+      "learning_rate": 1e-05,
+      "resolution": 512,
+      "source": "/root/autodl-tmp/paircustomization-work/PairCustomization/external/diffusers/train_dreambooth_lora_sdxl.py",
+      "input_content": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/dog_digital_art_style/real/dog.png",
+      "input_styled": "/root/autodl-tmp/paircustomization-work/PairCustomization/data/dog_digital_art_style/styled/dog.png",
+      "input_hashes": {
+        "content": "5b8c9add770471aaa453c3cbdd551ce78190ea96836b18d3f39d7e0e686379db",
+        "styled": "f77d3ff762c1da5c6cb2936e7b20dc8a100bca048d45e1f5347a3617e51881ee"
+      },
+      "configuration": {
+        "pretrained_model_name_or_path": "stabilityai/stable-diffusion-xl-base-1.0",
+        "pretrained_vae_model_name_or_path": "madebyollin/sdxl-vae-fp16-fix",
+        "instance_data_dir": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_db_lora/training_data/styled",
+        "instance_prompt": "A photo of a sbu dog in digital art style",
+        "output_dir": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_db_lora",
+        "mixed_precision": "fp16",
+        "resolution": 512,
+        "train_batch_size": 1,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 1e-05,
+        "rank": 64,
+        "lr_scheduler": "constant",
+        "lr_warmup_steps": 0,
+        "max_train_steps": 500,
+        "checkpointing_steps": 500,
+        "seed": 0,
+        "report_to": "tensorboard"
+      },
+      "source_exists": true,
+      "gradient_checkpointing": false,
+      "note": "Local reproduction baseline, not the paper authors' released checkpoint or exact baseline configuration.",
+      "original_sizes": {
+        "content": [
+          512,
+          512
+        ],
+        "styled": [
+          512,
+          512
+        ]
+      },
+      "source_sha256": "0f62852801e5b90ac2f7749872f48741ad47b97c31d2832d25228260f569433c",
+      "versions": {
+        "torch": "2.15.0",
+        "diffusers": "0.44.0.dev0",
+        "transformers": "5.24.0",
+        "peft": "0.22.0",
+        "accelerate": "1.16.0",
+        "pydantic": "2.14.4",
+        "Pillow": "13.0.0"
+      },
+      "weight": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/Z2_db_lora/pytorch_lora_weights.safetensors",
+      "weight_sha256": "9bcf0b1f276463567ca4f8583f7eeb9d4a3c6939356efa64e4b1396869d77db8",
+      "original_source_unchanged": true
+    }
+  },
+  "prompts": [
+    {
+      "id": "Z2-1_dog",
+      "prompt": "A photo of a dog"
+    },
+    {
+      "id": "Z2-2_cat",
+      "prompt": "A photo of a cat"
+    }
+  ],
+  "settings": {
+    "ours_guidance": 4.0,
+    "db_scale": 1.0,
+    "sliders_scale": 1.0
+  },
+  "status": "complete",
+  "protocol": "official_calls_fp16",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "precision": "float16",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "metric_pairs": [
+    {
+      "content_id": "Z2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "02_ours_B1",
+      "reference": "01_base_sdxl/Z2-1_dog.png",
+      "result": "02_ours_B1/Z2-1_dog.png"
+    },
+    {
+      "content_id": "Z2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "03_concept_sliders",
+      "reference": "01_base_sdxl/Z2-1_dog.png",
+      "result": "03_concept_sliders/Z2-1_dog.png"
+    },
+    {
+      "content_id": "Z2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "04_db_lora",
+      "reference": "01_base_sdxl/Z2-1_dog.png",
+      "result": "04_db_lora/Z2-1_dog.png"
+    },
+    {
+      "content_id": "Z2-2_cat",
+      "prompt": "A photo of a cat",
+      "seed": 1234123,
+      "setting": "02_ours_B1",
+      "reference": "01_base_sdxl/Z2-2_cat.png",
+      "result": "02_ours_B1/Z2-2_cat.png"
+    },
+    {
+      "content_id": "Z2-2_cat",
+      "prompt": "A photo of a cat",
+      "seed": 1234123,
+      "setting": "03_concept_sliders",
+      "reference": "01_base_sdxl/Z2-2_cat.png",
+      "result": "03_concept_sliders/Z2-2_cat.png"
+    },
+    {
+      "content_id": "Z2-2_cat",
+      "prompt": "A photo of a cat",
+      "seed": 1234123,
+      "setting": "04_db_lora",
+      "reference": "01_base_sdxl/Z2-2_cat.png",
+      "result": "04_db_lora/Z2-2_cat.png"
+    }
+  ],
+  "dreamsim_status": "complete"
+}

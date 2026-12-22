@@ -1,0 +1,326 @@
+{
+  "experiment": "E",
+  "seed": 7865,
+  "steps": 50,
+  "cfg": 5.0,
+  "weight": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors",
+  "cases": [
+    {
+      "id": "E1_cat",
+      "path": "data/realimage/cat.jpg",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "original_size": [
+        1219,
+        1789
+      ],
+      "input_size": [
+        696,
+        1024
+      ],
+      "input_file": "02_inputs/E1_cat.png"
+    },
+    {
+      "id": "E2_dog",
+      "path": "data/realimage/dog.jpg",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "original_size": [
+        1260,
+        1253
+      ],
+      "input_size": [
+        1024,
+        1016
+      ],
+      "input_file": "02_inputs/E2_dog.png"
+    },
+    {
+      "id": "E3_scenery",
+      "path": "data/realimage/scenery.jpg",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "original_size": [
+        1280,
+        1651
+      ],
+      "input_size": [
+        792,
+        1024
+      ],
+      "input_file": "02_inputs/E3_scenery.png"
+    }
+  ],
+  "settings": [
+    {
+      "id": "E-0",
+      "folder": "04_E0_strength0_start1000",
+      "scale": 0.0,
+      "start": 1000
+    },
+    {
+      "id": "E-a",
+      "folder": "05_Ea_strength2_start1000",
+      "scale": 2.0,
+      "start": 1000
+    },
+    {
+      "id": "E-b",
+      "folder": "06_Eb_strength4_start1000",
+      "scale": 4.0,
+      "start": 1000
+    },
+    {
+      "id": "E-c",
+      "folder": "07_Ec_strength6_start1000",
+      "scale": 6.0,
+      "start": 1000
+    },
+    {
+      "id": "E-d",
+      "folder": "08_Ed_strength4_start800",
+      "scale": 4.0,
+      "start": 800
+    },
+    {
+      "id": "E-e",
+      "folder": "09_Ee_strength4_start600",
+      "scale": 4.0,
+      "start": 600
+    },
+    {
+      "id": "E-f",
+      "folder": "10_Ef_strength6_start600",
+      "scale": 6.0,
+      "start": 600
+    }
+  ],
+  "preprocessing": "keep_aspect_long_edge",
+  "input_long_edge": 1024,
+  "input_size_multiple": 8,
+  "inverted": 3,
+  "generated": 21,
+  "status": "complete",
+  "protocol": "official_calls_fp16",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "precision": "float16",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "metric_pairs": [
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-0",
+      "style_strength": 0.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "04_E0_strength0_start1000/E1_cat.png"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-a",
+      "style_strength": 2.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "05_Ea_strength2_start1000/E1_cat.png"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-b",
+      "style_strength": 4.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "06_Eb_strength4_start1000/E1_cat.png"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-c",
+      "style_strength": 6.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "07_Ec_strength6_start1000/E1_cat.png"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-d",
+      "style_strength": 4.0,
+      "start_timestep": 800,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "08_Ed_strength4_start800/E1_cat.png"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-e",
+      "style_strength": 4.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "09_Ee_strength4_start600/E1_cat.png"
+    },
+    {
+      "content_id": "E1_cat",
+      "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+      "seed": 7865,
+      "setting": "E-f",
+      "style_strength": 6.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E1_cat.png",
+      "result": "10_Ef_strength6_start600/E1_cat.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-0",
+      "style_strength": 0.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "04_E0_strength0_start1000/E2_dog.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-a",
+      "style_strength": 2.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "05_Ea_strength2_start1000/E2_dog.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-b",
+      "style_strength": 4.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "06_Eb_strength4_start1000/E2_dog.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-c",
+      "style_strength": 6.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "07_Ec_strength6_start1000/E2_dog.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-d",
+      "style_strength": 4.0,
+      "start_timestep": 800,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "08_Ed_strength4_start800/E2_dog.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-e",
+      "style_strength": 4.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "09_Ee_strength4_start600/E2_dog.png"
+    },
+    {
+      "content_id": "E2_dog",
+      "prompt": "A photo of a golden retriever puppy with its head tilted",
+      "seed": 7865,
+      "setting": "E-f",
+      "style_strength": 6.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E2_dog.png",
+      "result": "10_Ef_strength6_start600/E2_dog.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-0",
+      "style_strength": 0.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "04_E0_strength0_start1000/E3_scenery.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-a",
+      "style_strength": 2.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "05_Ea_strength2_start1000/E3_scenery.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-b",
+      "style_strength": 4.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "06_Eb_strength4_start1000/E3_scenery.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-c",
+      "style_strength": 6.0,
+      "start_timestep": 1000,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "07_Ec_strength6_start1000/E3_scenery.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-d",
+      "style_strength": 4.0,
+      "start_timestep": 800,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "08_Ed_strength4_start800/E3_scenery.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-e",
+      "style_strength": 4.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "09_Ee_strength4_start600/E3_scenery.png"
+    },
+    {
+      "content_id": "E3_scenery",
+      "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+      "seed": 7865,
+      "setting": "E-f",
+      "style_strength": 6.0,
+      "start_timestep": 600,
+      "reference": "02_inputs/E3_scenery.png",
+      "result": "10_Ef_strength6_start600/E3_scenery.png"
+    }
+  ],
+  "dreamsim_status": "complete"
+}

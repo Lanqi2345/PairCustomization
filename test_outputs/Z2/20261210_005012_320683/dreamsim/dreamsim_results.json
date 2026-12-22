@@ -1,0 +1,125 @@
+{
+  "model_type": "ensemble",
+  "normalize_embeds": true,
+  "use_patch_model": false,
+  "device": "cuda",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "preprocess": "<function dreamsim.<locals>.preprocess at 0x7f5dfd4d8cc0>",
+  "cached_weights": [
+    {
+      "path": "checkpoints/dino_vitbase16_pretrain.pth",
+      "sha256": "bf34ad0f424b9029b593e8dc3ed553bf26e88bcba0d32bf3e62a6209cb64c85e"
+    },
+    {
+      "path": "clip_vitb16_pretrain.pth.tar",
+      "sha256": "21bb58dddc9747d635638eaef19a50404fa71ef62b837c4181c92568a5d78779"
+    },
+    {
+      "path": "dino_vitb16_pretrain.pth",
+      "sha256": "491ec6200b350dd7d532cea1b040846cbc1b4ae038299331168fdd3e0361e262"
+    },
+    {
+      "path": "ensemble_lora/adapter_model.safetensors",
+      "sha256": "a33ba2cbfc52a96f1fa220d7d036fd17e00d5fc9b467be2f97a5482e8a2b09c1"
+    },
+    {
+      "path": "open_clip_vitb16_pretrain.pth.tar",
+      "sha256": "963c665c8ba6edd6ef7a7549f3f72fe20586494223300030f5b2efbe36f04319"
+    }
+  ],
+  "pairs": [
+    {
+      "content_id": "Z2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "02_ours_B1",
+      "reference": "01_base_sdxl/Z2-1_dog.png",
+      "result": "02_ours_B1/Z2-1_dog.png",
+      "content_distance": 0.232285737991333,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "377fa628e8019ee5f732fa1f442417f7e364150c7b7690614e7240328aaedf29"
+    },
+    {
+      "content_id": "Z2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "03_concept_sliders",
+      "reference": "01_base_sdxl/Z2-1_dog.png",
+      "result": "03_concept_sliders/Z2-1_dog.png",
+      "content_distance": 0.008029937744140625,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "1b99626410c7fbe230d9772d12c3942add0a39013fd669622f2e45e9d52585b4"
+    },
+    {
+      "content_id": "Z2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "04_db_lora",
+      "reference": "01_base_sdxl/Z2-1_dog.png",
+      "result": "04_db_lora/Z2-1_dog.png",
+      "content_distance": 0.35145533084869385,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "6eca4336050cfedf9567ea962f904a80977405131d99338120deeb3e9f8ac645"
+    },
+    {
+      "content_id": "Z2-2_cat",
+      "prompt": "A photo of a cat",
+      "seed": 1234123,
+      "setting": "02_ours_B1",
+      "reference": "01_base_sdxl/Z2-2_cat.png",
+      "result": "02_ours_B1/Z2-2_cat.png",
+      "content_distance": 0.25125789642333984,
+      "reference_sha256": "73b5270b5d0faf5755c462d95397db099428e4612a4f7a0379f90ad32392b144",
+      "result_sha256": "635e1291a7d43851717f377ae28811adcf71ee9465c393cbaf829c9198fbc6eb"
+    },
+    {
+      "content_id": "Z2-2_cat",
+      "prompt": "A photo of a cat",
+      "seed": 1234123,
+      "setting": "03_concept_sliders",
+      "reference": "01_base_sdxl/Z2-2_cat.png",
+      "result": "03_concept_sliders/Z2-2_cat.png",
+      "content_distance": 0.007460117340087891,
+      "reference_sha256": "73b5270b5d0faf5755c462d95397db099428e4612a4f7a0379f90ad32392b144",
+      "result_sha256": "a01df9718aa43d4ac62d00d71d431842f55c42e878f427f91a202faeaa4cd4cf"
+    },
+    {
+      "content_id": "Z2-2_cat",
+      "prompt": "A photo of a cat",
+      "seed": 1234123,
+      "setting": "04_db_lora",
+      "reference": "01_base_sdxl/Z2-2_cat.png",
+      "result": "04_db_lora/Z2-2_cat.png",
+      "content_distance": 0.18376833200454712,
+      "reference_sha256": "73b5270b5d0faf5755c462d95397db099428e4612a4f7a0379f90ad32392b144",
+      "result_sha256": "edba91b0fe22e904aab8b60d497934c70b3f53d05b2674b1339223409baa01ae"
+    }
+  ],
+  "summary": [
+    {
+      "setting": "02_ours_B1",
+      "Z2-1_dog": 0.232285737991333,
+      "Z2-2_cat": 0.25125789642333984,
+      "mean": 0.24177181720733643
+    },
+    {
+      "setting": "03_concept_sliders",
+      "Z2-1_dog": 0.008029937744140625,
+      "Z2-2_cat": 0.007460117340087891,
+      "mean": 0.007745027542114258
+    },
+    {
+      "setting": "04_db_lora",
+      "Z2-1_dog": 0.35145533084869385,
+      "Z2-2_cat": 0.18376833200454712,
+      "mean": 0.2676118314266205
+    }
+  ]
+}

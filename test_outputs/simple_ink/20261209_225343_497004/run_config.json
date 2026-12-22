@@ -1,0 +1,36 @@
+{
+  "experiment": "simple_ink",
+  "seed": 1234123,
+  "steps": 50,
+  "cfg": 5.0,
+  "style": "in traditional Chinese ink painting style",
+  "weight": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/dog_ink_style_simple/pytorch_lora_weights.safetensors",
+  "prompts": [
+    {
+      "id": "01_dog",
+      "prompt": "A photo of a dog"
+    },
+    {
+      "id": "02_cat",
+      "prompt": "A photo of a cat"
+    },
+    {
+      "id": "03_horse",
+      "prompt": "A photo of a horse"
+    }
+  ],
+  "status": "complete",
+  "protocol": "official_calls_fp16",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "precision": "float16",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "metric_pairs": []
+}

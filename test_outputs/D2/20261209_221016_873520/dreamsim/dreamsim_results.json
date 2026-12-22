@@ -1,0 +1,181 @@
+{
+  "model_type": "ensemble",
+  "normalize_embeds": true,
+  "use_patch_model": false,
+  "device": "cuda",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "preprocess": "<function dreamsim.<locals>.preprocess at 0x7fbe0faa1760>",
+  "cached_weights": [
+    {
+      "path": "checkpoints/dino_vitbase16_pretrain.pth",
+      "sha256": "bf34ad0f424b9029b593e8dc3ed553bf26e88bcba0d32bf3e62a6209cb64c85e"
+    },
+    {
+      "path": "clip_vitb16_pretrain.pth.tar",
+      "sha256": "21bb58dddc9747d635638eaef19a50404fa71ef62b837c4181c92568a5d78779"
+    },
+    {
+      "path": "dino_vitb16_pretrain.pth",
+      "sha256": "491ec6200b350dd7d532cea1b040846cbc1b4ae038299331168fdd3e0361e262"
+    },
+    {
+      "path": "ensemble_lora/adapter_model.safetensors",
+      "sha256": "a33ba2cbfc52a96f1fa220d7d036fd17e00d5fc9b467be2f97a5482e8a2b09c1"
+    },
+    {
+      "path": "open_clip_vitb16_pretrain.pth.tar",
+      "sha256": "963c665c8ba6edd6ef7a7549f3f72fe20586494223300030f5b2efbe36f04319"
+    }
+  ],
+  "pairs": [
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "02_ordinary_lora_0p5",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "02_ordinary_lora_0p5/D2-1_dog.png",
+      "content_distance": 0.14082598686218262,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "fb5808cc60cabcea2fa3df1441a9df1265f28d5186e4790ec759147a7e04dc8d"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "03_ordinary_lora_1p0",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "03_ordinary_lora_1p0/D2-1_dog.png",
+      "content_distance": 0.2105921506881714,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "493b7c4aa7986ffa70e2c162f3ac84d5736b2212a67099612bbf65d39214a370"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "04_style_guidance_2",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "04_style_guidance_2/D2-1_dog.png",
+      "content_distance": 0.11566340923309326,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "bd3304135668fb634cdcbcdd66ab05d87aa187f979a2ca42c5fb2287d11ce5da"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "05_style_guidance_4",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "05_style_guidance_4/D2-1_dog.png",
+      "content_distance": 0.232285737991333,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "377fa628e8019ee5f732fa1f442417f7e364150c7b7690614e7240328aaedf29"
+    },
+    {
+      "content_id": "D2-1_dog",
+      "prompt": "A photo of a dog",
+      "seed": 1234123,
+      "setting": "06_style_guidance_6",
+      "reference": "01_base_sdxl/D2-1_dog.png",
+      "result": "06_style_guidance_6/D2-1_dog.png",
+      "content_distance": 0.2686731815338135,
+      "reference_sha256": "1675a4c3d5ea2afc9de208157404d557927129690bc69d3d2a9edccfc59c97ec",
+      "result_sha256": "cbce4563b81bee7ef0072586fbc5e0cf72176a2fedb89806fec0d5bf527acae6"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "02_ordinary_lora_0p5",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "02_ordinary_lora_0p5/D2-2_horse.png",
+      "content_distance": 0.3009135127067566,
+      "reference_sha256": "9fb1be9c56b3b692939614ecf18f5d0835b6829d69e22b70652e5cab4c450667",
+      "result_sha256": "b33b0b197898be366539809ba480cddd9c7def0d14a3d12969855692b5ecd217"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "03_ordinary_lora_1p0",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "03_ordinary_lora_1p0/D2-2_horse.png",
+      "content_distance": 0.29730600118637085,
+      "reference_sha256": "9fb1be9c56b3b692939614ecf18f5d0835b6829d69e22b70652e5cab4c450667",
+      "result_sha256": "af2451b89b990655785bd3828785a5490eeac815dec0ed34a3ef4e03b624dd13"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "04_style_guidance_2",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "04_style_guidance_2/D2-2_horse.png",
+      "content_distance": 0.19303792715072632,
+      "reference_sha256": "9fb1be9c56b3b692939614ecf18f5d0835b6829d69e22b70652e5cab4c450667",
+      "result_sha256": "5d8d5501a78c81cccb72b81c381db11cf3169a169767e428d637d05f61d5c73e"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "05_style_guidance_4",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "05_style_guidance_4/D2-2_horse.png",
+      "content_distance": 0.4193437099456787,
+      "reference_sha256": "9fb1be9c56b3b692939614ecf18f5d0835b6829d69e22b70652e5cab4c450667",
+      "result_sha256": "ffac3631d784af56e366449cac6fb6c12808d0081d554a7ae3d0f8cf101f35d1"
+    },
+    {
+      "content_id": "D2-2_horse",
+      "prompt": "A photo of a horse",
+      "seed": 1234123,
+      "setting": "06_style_guidance_6",
+      "reference": "01_base_sdxl/D2-2_horse.png",
+      "result": "06_style_guidance_6/D2-2_horse.png",
+      "content_distance": 0.4676242470741272,
+      "reference_sha256": "9fb1be9c56b3b692939614ecf18f5d0835b6829d69e22b70652e5cab4c450667",
+      "result_sha256": "08c8d1b32923cd30d2ec3b4c47f74b2ea2ef21c022763b8e887e9a0c0f578462"
+    }
+  ],
+  "summary": [
+    {
+      "setting": "02_ordinary_lora_0p5",
+      "D2-1_dog": 0.14082598686218262,
+      "D2-2_horse": 0.3009135127067566,
+      "mean": 0.2208697497844696
+    },
+    {
+      "setting": "03_ordinary_lora_1p0",
+      "D2-1_dog": 0.2105921506881714,
+      "D2-2_horse": 0.29730600118637085,
+      "mean": 0.2539490759372711
+    },
+    {
+      "setting": "04_style_guidance_2",
+      "D2-1_dog": 0.11566340923309326,
+      "D2-2_horse": 0.19303792715072632,
+      "mean": 0.1543506681919098
+    },
+    {
+      "setting": "05_style_guidance_4",
+      "D2-1_dog": 0.232285737991333,
+      "D2-2_horse": 0.4193437099456787,
+      "mean": 0.32581472396850586
+    },
+    {
+      "setting": "06_style_guidance_6",
+      "D2-1_dog": 0.2686731815338135,
+      "D2-2_horse": 0.4676242470741272,
+      "mean": 0.36814871430397034
+    }
+  ]
+}

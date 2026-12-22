@@ -1,0 +1,233 @@
+{
+  "experiment": "C",
+  "seed": 1234123,
+  "inversion_seed": 7865,
+  "steps": 50,
+  "styles": {
+    "B1": {
+      "folder": "01_B1_digital_art",
+      "text": "in digital art style",
+      "weight": "example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors"
+    },
+    "B2": {
+      "folder": "02_B2_vintage_poster",
+      "text": "in vintage poster style",
+      "weight": "example_loras/tram_poster_style_v2/pytorch_lora_weights.safetensors"
+    },
+    "B3": {
+      "folder": "03_B3_ink_painting",
+      "text": "in traditional Chinese ink painting style",
+      "weight": "example_loras/wash_drawing_style_v2/pytorch_lora_weights.safetensors"
+    }
+  },
+  "weights": {
+    "B1": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style/pytorch_lora_weights.safetensors",
+    "B2": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/tram_poster_style_v2/pytorch_lora_weights.safetensors",
+    "B3": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/wash_drawing_style_v2/pytorch_lora_weights.safetensors",
+    "official_art": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-dog-digital-art-style.safetensors",
+    "official_painting": "/root/autodl-tmp/paircustomization-work/PairCustomization/example_loras/lora-man-painting-style.safetensors"
+  },
+  "experiments": {
+    "C4": [
+      {
+        "id": "cat",
+        "prompt": "A photo of a cat",
+        "cells": [
+          {
+            "file": "02_B2_vintage_poster/C4/01_base/cat.png",
+            "method": "base",
+            "weight": null,
+            "copied_from": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A1/20261209_194715_644220/01_base_sdxl/A1-2_cat.png"
+          },
+          {
+            "file": "02_B2_vintage_poster/C4/02_trained/cat.png",
+            "method": "style",
+            "weight": "B2"
+          }
+        ]
+      },
+      {
+        "id": "horse",
+        "prompt": "A photo of a horse",
+        "cells": [
+          {
+            "file": "02_B2_vintage_poster/C4/01_base/horse.png",
+            "method": "base",
+            "weight": null,
+            "copied_from": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A1/20261209_194715_644220/01_base_sdxl/A1-3_horse.png"
+          },
+          {
+            "file": "02_B2_vintage_poster/C4/02_trained/horse.png",
+            "method": "style",
+            "weight": "B2"
+          }
+        ]
+      },
+      {
+        "id": "school",
+        "prompt": "A photo of a school",
+        "cells": [
+          {
+            "file": "02_B2_vintage_poster/C4/01_base/school.png",
+            "method": "base",
+            "weight": null
+          },
+          {
+            "file": "02_B2_vintage_poster/C4/02_trained/school.png",
+            "method": "style",
+            "weight": "B2"
+          }
+        ]
+      }
+    ],
+    "C5": [
+      {
+        "id": "A3-4_cat",
+        "prompt": "A photo of a tabby cat sitting on a paved path outdoors",
+        "cells": [
+          {
+            "file": "02_B2_vintage_poster/C5/01_input/A3-4_cat.png",
+            "method": "input",
+            "weight": null
+          },
+          {
+            "file": "02_B2_vintage_poster/C5/02_trained/A3-4_cat.png",
+            "method": "edit",
+            "weight": "B2"
+          }
+        ]
+      },
+      {
+        "id": "A3-5_scenery",
+        "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+        "cells": [
+          {
+            "file": "02_B2_vintage_poster/C5/01_input/A3-5_scenery.png",
+            "method": "input",
+            "weight": null
+          },
+          {
+            "file": "02_B2_vintage_poster/C5/02_trained/A3-5_scenery.png",
+            "method": "edit",
+            "weight": "B2"
+          }
+        ]
+      }
+    ],
+    "C6": [
+      {
+        "id": "woman",
+        "prompt": "A portrait photo of a woman",
+        "cells": [
+          {
+            "file": "03_B3_ink_painting/C6/01_base/woman.png",
+            "method": "base",
+            "weight": null
+          },
+          {
+            "file": "03_B3_ink_painting/C6/02_trained/woman.png",
+            "method": "style",
+            "weight": "B3"
+          }
+        ]
+      },
+      {
+        "id": "horse",
+        "prompt": "A photo of a horse",
+        "cells": [
+          {
+            "file": "03_B3_ink_painting/C6/01_base/horse.png",
+            "method": "base",
+            "weight": null,
+            "copied_from": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A1/20261209_194715_644220/01_base_sdxl/A1-3_horse.png"
+          },
+          {
+            "file": "03_B3_ink_painting/C6/02_trained/horse.png",
+            "method": "style",
+            "weight": "B3"
+          }
+        ]
+      },
+      {
+        "id": "school",
+        "prompt": "A photo of a school",
+        "cells": [
+          {
+            "file": "03_B3_ink_painting/C6/01_base/school.png",
+            "method": "base",
+            "weight": null
+          },
+          {
+            "file": "03_B3_ink_painting/C6/02_trained/school.png",
+            "method": "style",
+            "weight": "B3"
+          }
+        ]
+      }
+    ],
+    "C7": [
+      {
+        "id": "A3-6_man",
+        "prompt": "A portrait photo of a man wearing dark clothing against a gray background",
+        "cells": [
+          {
+            "file": "03_B3_ink_painting/C7/01_input/A3-6_man.png",
+            "method": "input",
+            "weight": null
+          },
+          {
+            "file": "03_B3_ink_painting/C7/02_trained/A3-6_man.png",
+            "method": "edit",
+            "weight": "B3"
+          }
+        ]
+      },
+      {
+        "id": "A3-5_scenery",
+        "prompt": "A photo of snow-capped mountains, a pine forest and a grassy meadow with white yurts and grazing horses",
+        "cells": [
+          {
+            "file": "03_B3_ink_painting/C7/01_input/A3-5_scenery.png",
+            "method": "input",
+            "weight": null
+          },
+          {
+            "file": "03_B3_ink_painting/C7/02_trained/A3-5_scenery.png",
+            "method": "edit",
+            "weight": "B3"
+          }
+        ]
+      }
+    ]
+  },
+  "generated": 13,
+  "reused": 3,
+  "inverted": 1,
+  "inversion_reused": 2,
+  "copied_inputs": 4,
+  "preprocessing": "keep_aspect_long_edge",
+  "sources": {
+    "A1": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A1/20261209_194715_644220",
+    "A2": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A2/20261209_195453_238795",
+    "A3": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236"
+  },
+  "inversion_sources": {
+    "A3-4_cat": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/03_inversion_latents/04_digital_art/A3-4_cat.pt",
+    "A3-5_scenery": "/root/autodl-tmp/paircustomization-work/PairCustomization/test_outputs/A3/20261209_205208_674236/03_inversion_latents/04_digital_art/A3-5_scenery.pt",
+    "A3-6_man": "generated"
+  },
+  "status": "complete",
+  "protocol": "official_calls_fp16",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "precision": "float16",
+  "versions": {
+    "torch": "2.15.0",
+    "diffusers": "0.44.0.dev0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "Pillow": "13.0.0",
+    "dreamsim": "0.2.1"
+  },
+  "metric_pairs": []
+}
