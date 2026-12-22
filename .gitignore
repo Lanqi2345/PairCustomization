@@ -4,3 +4,6 @@
 *.pt
 
 example_loras/*
+
+# Third-party baseline sources are obtained separately.
+external/
